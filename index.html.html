@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pondok Pesantren Al-Hikmah Nusantara — Website & Sistem Terpadu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              850: '#064e3b',
+              950: '#022c22',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="font-sans text-slate-800 bg-slate-50 antialiased selection:bg-emerald-700 selection:text-white">
+
+  <!-- 1. STICKY NAVBAR -->
+  <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20 gap-3">
+        <!-- Identitas Pondok -->
+        <a href="#beranda" onclick="switchView('beranda')" class="flex items-center gap-3 group shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-emerald-800 flex items-center justify-center text-amber-400 shadow-sm group-hover:bg-emerald-700 transition">
+            <i data-lucide="book-open-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700">Pondok Pesantren</span>
+            <span id="navPondokName" class="block text-base sm:text-xl font-extrabold text-slate-900 tracking-tight leading-none">
+              Al-Hikmah Nusantara
+            </span>
+          </div>
+        </a>
+
+        <!-- Navigasi Utama (Mode Beranda) -->
+        <nav id="mainNavLinks" class="hidden xl:flex items-center gap-6 text-sm font-semibold text-slate-600">
+          <a href="#beranda" onclick="switchView('beranda')" class="hover:text-emerald-700 transition">Beranda</a>
+          <a href="#profil" onclick="switchView('beranda')" class="hover:text-emerald-700 transition">Profil</a>
+          <a href="#program" onclick="switchView('beranda')" class="hover:text-emerald-700 transition">Program</a>
+          <a href="#fasilitas" onclick="switchView('beranda')" class="hover:text-emerald-700 transition">Fasilitas</a>
+          <a href="#kabar" onclick="switchView('beranda')" class="hover:text-emerald-700 transition">Kabar</a>
+          <a href="#psb-section" onclick="switchView('beranda')" class="hover:text-emerald-700 transition">PSB Online</a>
+        </nav>
+
+        <!-- Tombol Aksi & Switcher Mode Aplikasi -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button
+            type="button"
+            onclick="switchView('cms')"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 transition cursor-pointer"
+            title="Buka Simulator CMS & File Proyek"
+          >
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-700"></i>
+            <span class="hidden sm:inline">CMS & Kode</span>
+          </button>
+
+          <a
+            id="navWaBtn"
+            href="https://wa.me/6281234567890"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:text-emerald-800 transition"
+          >
+            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+            <span>WA</span>
+          </a>
+
+          <button
+            type="button"
+            onclick="openPsbModal()"
+            class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
+          >
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Daftar PSB</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            onclick="toggleMobileMenu()"
+            aria-label="Buka Menu"
+            class="xl:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobileMenu" class="hidden xl:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-5 space-y-1.5 shadow-lg">
+      <a href="#beranda" onclick="toggleMobileMenu(); switchView('beranda');" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Beranda</a>
+      <a href="#profil" onclick="toggleMobileMenu(); switchView('beranda');" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Profil & Sambutan Pengasuh</a>
+      <a href="#program" onclick="toggleMobileMenu(); switchView('beranda');" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Program Pendidikan & Jadwal</a>
+      <a href="#fasilitas" onclick="toggleMobileMenu(); switchView('beranda');" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Fasilitas Pondok</a>
+      <a href="#kabar" onclick="toggleMobileMenu(); switchView('beranda');" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Kabar & Kegiatan</a>
+      <a href="#psb-section" onclick="toggleMobileMenu(); switchView('beranda');" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50">Formulir PSB Online</a>
+      <div class="pt-2 flex gap-2">
+        <button type="button" onclick="toggleMobileMenu(); switchView('cms');" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-900 font-bold text-xs border border-emerald-200 cursor-pointer">
+          Simulator CMS & File
+        </button>
+        <a id="mobileWaLink" href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-700 text-white font-bold text-xs text-center">
+          Chat WhatsApp
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 1: HALAMAN BERANDA LENGKAP                                     -->
+  <!-- ===================================================================== -->
+  <div id="view-beranda">
+    <!-- 2. HERO SECTION -->
+    <section id="beranda" class="relative bg-emerald-950 text-white overflow-hidden">
+      <div class="absolute inset-0">
+        <img
+          src="https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1920&q=80"
+          onerror="this.src='https://placehold.co/1920x900/064e3b/ffffff?text=Suasana+Masjid+%26+Pesantren'"
+          alt="Suasana Masjid Pondok Pesantren"
+          class="w-full h-full object-cover opacity-30"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-emerald-950 via-emerald-950/90 to-emerald-900/60"></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
+        <div class="max-w-3xl">
+          <div id="heroPsbBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-800/80 border border-emerald-700 text-amber-300 text-xs sm:text-sm font-semibold mb-6">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="heroPsbBadgeText">Penerimaan Santri Baru Tahun Ajaran 2027/2028 Dibuka</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+            Mencetak Generasi <span class="text-amber-400">Qur'ani</span>, Berakhlak Mulia & Siap Menghadapi Zaman
+          </h1>
+
+          <p class="text-base sm:text-lg text-emerald-100/90 leading-relaxed mb-9 max-w-2xl">
+            Memadukan tradisi keilmuan pesantren salaf, program tahfidz bersanad, serta kurikulum pendidikan formal modern dalam lingkungan asrama yang aman, bersih, dan penuh kekeluargaan.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-4">
+            <button
+              type="button"
+              onclick="openPsbModal()"
+              class="inline-flex justify-center items-center gap-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-7 py-4 rounded-2xl shadow-lg shadow-amber-500/20 transition cursor-pointer text-base"
+            >
+              <i data-lucide="file-edit" class="w-5 h-5"></i>
+              <span>Daftar Santri Baru</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="openBrosurModal()"
+              class="inline-flex justify-center items-center gap-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/25 text-white font-semibold px-7 py-4 rounded-2xl transition cursor-pointer text-base"
+            >
+              <i data-lucide="download" class="w-5 h-5 text-amber-300"></i>
+              <span>Unduh Brosur PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TRUST BAR (STATISTIK) & SAMBUTAN PENGASUH -->
+    <section id="profil" class="relative z-10 -mt-10 sm:-mt-12 pb-16 sm:pb-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Bar Statistik 4 Kolom -->
+        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-8 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-16 sm:mb-24">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="landmark" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p id="statTahun" class="text-2xl sm:text-3xl font-extrabold text-slate-900">1998</p>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">Tahun Berdiri</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p id="statSantri" class="text-2xl sm:text-3xl font-extrabold text-slate-900">1.450+</p>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">Santri & Alumni</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">Akreditasi A</p>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">MTs & MA Formal</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p id="statGuru" class="text-2xl sm:text-3xl font-extrabold text-slate-900">85+</p>
+              <p class="text-xs sm:text-sm font-medium text-slate-500">Asatidz & Pengajar</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sambutan Pengasuh / Kiai -->
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-5">
+            <div class="relative rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-emerald-900 aspect-square max-w-md mx-auto">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x600/065f46/ffffff?text=Foto+Pengasuh+Pondok'"
+                alt="KH. Ahmad Fauzan, Lc., M.Ag."
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-emerald-950 via-emerald-950/80 to-transparent p-6 text-white">
+                <p id="pengasuhName" class="font-bold text-lg">KH. Ahmad Fauzan, Lc., M.Ag.</p>
+                <p class="text-xs text-amber-300 font-medium">Pengasuh Pondok Pesantren Al-Hikmah</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-100/80 px-3.5 py-1.5 rounded-lg">
+              Sambutan Pengasuh
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+              Mendidik dengan Keteladanan, Membekali Ilmu Dunia dan Akhirat
+            </h2>
+            <blockquote id="sambutanQuote" class="text-slate-600 text-base sm:text-lg leading-relaxed border-l-4 border-amber-500 pl-5 italic">
+              "Assalamu'alaikum Warahmatullahi Wabarakatuh. Pesantren bukan sekadar tempat menghafal teks, melainkan kawah candradimuka pembentukan adab, kemandirian, dan kepekaan sosial. Kami berkomitmen mendampingi putra-putri Bapak/Ibu agar tumbuh menjadi pribadi yang kokoh akidahnya dan luas wawasannya."
+            </blockquote>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Dengan sistem pengasuhan 24 jam yang terstruktur, setiap santri dibimbing langsung oleh para musyrif dan asatidz yang kompeten di bidang Al-Qur'an, kitab kuning, bahasa Arab-Inggris, serta sains dan teknologi.
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-6">
+              <div>
+                <p id="pengasuhSign" class="font-extrabold text-slate-900 text-base">KH. Ahmad Fauzan, Lc., M.Ag.</p>
+                <p class="text-xs text-slate-500">Pimpinan & Pengasuh Pondok</p>
+              </div>
+              <a href="#program" class="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:text-emerald-800 transition">
+                <span>Jelajahi Kurikulum Kami</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. KEUNGGULAN & PROGRAM PENDIDIKAN -->
+    <section id="program" class="py-16 sm:py-24 bg-white border-y border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-lg">
+            Mengapa Memilih Al-Hikmah?
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3 mb-4">
+            Keunggulan & Sistem Pendidikan Terpadu
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Dirancang agar santri mendapatkan keseimbangan antara kedalaman ilmu agama, kelancaran hafalan Al-Qur'an, dan prestasi akademik formal.
+          </p>
+        </div>
+
+        <!-- 4 Kartu Keunggulan -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-emerald-800 text-amber-400 flex items-center justify-center mb-5">
+              <i data-lucide="book-marked" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900 mb-2">Sanad Keilmuan Jelas</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Pembelajaran Al-Qur'an dan kitab turats dibimbing langsung oleh masyayikh dan asatidz bersanad.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-emerald-800 text-amber-400 flex items-center justify-center mb-5">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900 mb-2">Asrama Aman & Terpantau</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Pendampingan wali kamar 24 jam, lingkungan bebas perundungan, serta laporan perkembangan berkala ke wali santri.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-emerald-800 text-amber-400 flex items-center justify-center mb-5">
+              <i data-lucide="languages" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900 mb-2">Bilingual Arab & Inggris</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Pembiasaan komunikasi aktif harian dalam bahasa Arab dan Inggris untuk membuka peluang studi lanjut ke luar negeri.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-emerald-200 hover:shadow-md transition">
+            <div class="w-12 h-12 rounded-xl bg-emerald-800 text-amber-400 flex items-center justify-center mb-5">
+              <i data-lucide="cpu" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900 mb-2">Literasi Digital & Sains</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Ekstrakurikuler pemrograman dasar, desain grafis, karya ilmiah remaja, dan kewirausahaan santri.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab Program Pendidikan & Jadwal Harian -->
+        <div class="bg-slate-50 rounded-3xl p-6 sm:p-10 border border-slate-200/80">
+          <div class="flex flex-wrap gap-2 sm:gap-3 border-b border-slate-200 pb-5 mb-8" role="tablist">
+            <button type="button" onclick="switchProgramTab('tahfidz')" id="tab-tahfidz" class="prog-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer">
+              Tahfidzul Qur'an
+            </button>
+            <button type="button" onclick="switchProgramTab('diniyah')" id="tab-diniyah" class="prog-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-emerald-50 transition cursor-pointer">
+              Madrasah Diniyah
+            </button>
+            <button type="button" onclick="switchProgramTab('formal')" id="tab-formal" class="prog-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-emerald-50 transition cursor-pointer">
+              Pendidikan Formal (MTs/MA)
+            </button>
+            <button type="button" onclick="switchProgramTab('jadwal')" id="tab-jadwal" class="prog-tab px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-emerald-50 transition cursor-pointer">
+              Jadwal Harian Santri
+            </button>
+          </div>
+
+          <div id="content-tahfidz" class="prog-content grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <span class="inline-block text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-lg">Program Unggulan</span>
+              <h3 class="text-2xl font-extrabold text-slate-900">Program Tahfidzul Qur'an Bersanad</h3>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Program pembinaan hafalan Al-Qur'an dengan metode talaqqi dan muraja'ah terstruktur. Santri dibimbing memperbaiki makhraj dan tajwid (tahsin) sebelum masuk target setoran hafalan harian.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-700 pt-2">
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Target hafalan reguler minimal 6–15 Juz selama masa studi</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Kelas Takhassus 30 Juz bagi santri yang memiliki minat khusus</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Ujian Tasmi' sekali duduk dan wisuda tahfidz tahunan</li>
+              </ul>
+            </div>
+            <div class="lg:col-span-5">
+              <img
+                src="https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x400/065f46/ffffff?text=Kegiatan+Tahfidz+Al-Quran'"
+                alt="Santri Menghafal Al-Quran"
+                class="rounded-2xl shadow-md w-full h-64 object-cover"
+              />
+            </div>
+          </div>
+
+          <div id="content-diniyah" class="prog-content hidden grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <span class="inline-block text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg">Kajian Turats</span>
+              <h3 class="text-2xl font-extrabold text-slate-900">Madrasah Diniyah Takmiliyah</h3>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Membekali santri kemampuan membaca, memahami, dan mengamalkan literatur Islam klasik (kitab kuning) secara berjenjang mulai tingkat Ula hingga Wustha.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-700 pt-2">
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Ilmu Alat: Nahwu & Shorof (Jurumiyah, Imrithi, Alfiyah)</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Fiqih Ibadah & Muamalah (Safinatun Najah, Fathul Qarib)</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Akhlak & Tasawuf (Ta'lim Muta'allim, Nashaihul Ibad)</li>
+              </ul>
+            </div>
+            <div class="lg:col-span-5">
+              <img
+                src="https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x400/065f46/ffffff?text=Kajian+Kitab+Kuning'"
+                alt="Kajian Kitab Diniyah"
+                class="rounded-2xl shadow-md w-full h-64 object-cover"
+              />
+            </div>
+          </div>
+
+          <div id="content-formal" class="prog-content hidden grid lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <span class="inline-block text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-lg">Terakreditasi A</span>
+              <h3 class="text-2xl font-extrabold text-slate-900">Pendidikan Formal MTs & MA Terpadu</h3>
+              <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Mengikuti kurikulum nasional Kementerian Agama yang diperkaya dengan penguatan sains, matematika, teknologi informasi, dan bimbingan masuk perguruan tinggi negeri maupun Timur Tengah.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-700 pt-2">
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Madrasah Tsanawiyah (MTs) setara SMP — Masa studi 3 tahun</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Madrasah Aliyah (MA) Peminatan IPA, IPS, dan Keagamaan</li>
+                <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i> Ijazah resmi negara & syahadah kelulusan pesantren</li>
+              </ul>
+            </div>
+            <div class="lg:col-span-5">
+              <img
+                src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x400/065f46/ffffff?text=Kelas+Pendidikan+Formal'"
+                alt="Pembelajaran Kelas Formal"
+                class="rounded-2xl shadow-md w-full h-64 object-cover"
+              />
+            </div>
+          </div>
+
+          <div id="content-jadwal" class="prog-content hidden">
+            <div class="mb-5">
+              <h3 class="text-xl font-extrabold text-slate-900">Ritme Aktivitas Harian Santri</h3>
+              <p class="text-sm text-slate-600">Membentuk kedisiplinan waktu sejak dini dengan keseimbangan ibadah, belajar, dan istirahat.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+              <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs shrink-0">03.45</span>
+                <div><p class="font-bold text-slate-900">Qiyamul Lail & Subuh</p><p class="text-slate-500 text-xs">Shalat tahajud, jamaah Subuh, dan dzikir pagi</p></div>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs shrink-0">05.15</span>
+                <div><p class="font-bold text-slate-900">Halaqah Tahfidz Pagi</p><p class="text-slate-500 text-xs">Setoran hafalan baru & perbaikan bacaan</p></div>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold text-xs shrink-0">07.15</span>
+                <div><p class="font-bold text-slate-900">Sekolah Formal (MTs/MA)</p><p class="text-slate-500 text-xs">Pembelajaran kurikulum umum & praktikum</p></div>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs shrink-0">15.30</span>
+                <div><p class="font-bold text-slate-900">Madrasah Diniyah</p><p class="text-slate-500 text-xs">Kajian kitab kuning & pendalaman bahasa</p></div>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs shrink-0">18.15</span>
+                <div><p class="font-bold text-slate-900">Muraja'ah & Isya</p><p class="text-slate-500 text-xs">Pengulangan hafalan Al-Qur'an bersama musyrif</p></div>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-slate-200/80 flex items-start gap-3">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-bold text-xs shrink-0">20.00</span>
+                <div><p class="font-bold text-slate-900">Belajar Mandiri & Istirahat</p><p class="text-slate-500 text-xs">Mengerjakan tugas sekolah & tidur pukul 22.00</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GALERI FASILITAS PONDOK -->
+    <section id="fasilitas" class="py-16 sm:py-24 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-100/80 px-3.5 py-1.5 rounded-lg">
+              Lingkungan & Sarana
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">
+              Fasilitas Penunjang Kenyamanan Santri
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="filterGallery('all', this)" class="gal-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white transition cursor-pointer">Semua</button>
+            <button type="button" onclick="filterGallery('ibadah', this)" class="gal-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:border-emerald-300 transition cursor-pointer">Ibadah & Belajar</button>
+            <button type="button" onclick="filterGallery('asrama', this)" class="gal-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:border-emerald-300 transition cursor-pointer">Asrama & Kesehatan</button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="gal-item group relative rounded-2xl overflow-hidden bg-white shadow-sm border border-slate-200/80 cursor-pointer" data-category="ibadah" onclick="openLightbox('Masjid Jami\' Al-Hikmah', 'Pusat kegiatan ibadah berjamaah, halaqah tahfidz, dan kajian kitab santri dengan kapasitas 1.500 jamaah.', 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1000&q=80')">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x450/065f46/ffffff?text=Masjid+Jami+Pondok'"
+                alt="Masjid Jami Pondok"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-semibold text-emerald-700">Sarana Ibadah</span>
+              <h3 class="font-bold text-lg text-slate-900 mt-0.5">Masjid Jami' Al-Hikmah</h3>
+              <p class="text-xs text-slate-500 mt-1">Kapasitas 1.500 jamaah, sejuk & nyaman untuk halaqah Qur'an.</p>
+            </div>
+          </div>
+
+          <div class="gal-item group relative rounded-2xl overflow-hidden bg-white shadow-sm border border-slate-200/80 cursor-pointer" data-category="asrama" onclick="openLightbox('Asrama Putra & Putri Terpisah', 'Kamar asrama bersih dengan sirkulasi udara baik, lemari pribadi setiap santri, serta didampingi musyrif.', 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1000&q=80')">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x450/065f46/ffffff?text=Asrama+Santri'"
+                alt="Asrama Santri"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-semibold text-amber-700">Hunian Santri</span>
+              <h3 class="font-bold text-lg text-slate-900 mt-0.5">Asrama Putra & Putri Terpisah</h3>
+              <p class="text-xs text-slate-500 mt-1">Dilengkapi loker pribadi, kamar mandi bersih, dan pengawasan 24 jam.</p>
+            </div>
+          </div>
+
+          <div class="gal-item group relative rounded-2xl overflow-hidden bg-white shadow-sm border border-slate-200/80 cursor-pointer" data-category="ibadah" onclick="openLightbox('Perpustakaan & Lab Komputer', 'Koleksi ribuan kitab turats, buku pelajaran, serta akses literatur digital untuk menunjang wawasan santri.', 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1000&q=80')">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80"
+                onerror="this.src='https://placehold.co/600x450/065f46/ffffff?text=Perpustakaan+Pondok'"
+                alt="Perpustakaan Pondok"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+            </div>
+            <div class="p-5">
+              <span class="text-xs font-semibold text-emerald-700">Sarana Belajar</span>
+              <h3 class="font-bold text-lg text-slate-900 mt-0.5">Perpustakaan & Lab Komputer</h3>
+              <p class="text-xs text-slate-500 mt-1">Koleksi kitab klasik & referensi modern untuk riset santri.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TESTIMONI WALI SANTRI & KABAR TERBARU -->
+    <section id="kabar" class="py-16 sm:py-24 bg-white border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Testimoni -->
+        <div class="mb-20">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-700 bg-amber-100/80 px-3.5 py-1.5 rounded-lg">
+              Kepercayaan Orang Tua
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-3">
+              Kata Wali Santri & Alumni
+            </h2>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+              <div>
+                <div class="flex text-amber-400 mb-4 gap-1">
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed italic mb-6">
+                  "Alhamdulillah, baru satu tahun mondok di Al-Hikmah, perubahan adab dan kemandirian anak kami sangat terasa. Setiap pulang liburan selalu ringan membantu orang tua dan rajin shalat berjamaah."
+                </p>
+              </div>
+              <div class="flex items-center gap-3 pt-4 border-t border-slate-200/70">
+                <div class="w-10 h-10 rounded-full bg-emerald-800 text-white font-bold flex items-center justify-center text-sm">HS</div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Bpk. Hendra Setiawan</p>
+                  <p class="text-xs text-slate-500">Wali Santri Kelas VIII — Sleman</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+              <div>
+                <div class="flex text-amber-400 mb-4 gap-1">
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed italic mb-6">
+                  "Komunikasi pengurus dan wali santri sangat terbuka. Jika anak sakit atau ada perkembangan hafalan baru, musyrif sigap mengabari sehingga kami di rumah merasa tenang."
+                </p>
+              </div>
+              <div class="flex items-center gap-3 pt-4 border-t border-slate-200/70">
+                <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center text-sm">NR</div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Ibu Nurul Rahmawati</p>
+                  <p class="text-xs text-slate-500">Wali Santri Putri — Magelang</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+              <div>
+                <div class="flex text-amber-400 mb-4 gap-1">
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                  <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed italic mb-6">
+                  "Bekal bahasa Arab, Inggris, dan kedisiplinan selama nyantri di Al-Hikmah sangat membantu saya saat menempuh kuliah di Timur Tengah. Terima kasih para kiai dan ustadz."
+                </p>
+              </div>
+              <div class="flex items-center gap-3 pt-4 border-t border-slate-200/70">
+                <div class="w-10 h-10 rounded-full bg-emerald-800 text-white font-bold flex items-center justify-center text-sm">MF</div>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Muhammad Farhan</p>
+                  <p class="text-xs text-slate-500">Alumni 2023 — Mahasiswa Al-Azhar</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daftar Kabar Terbaru (Terhubung ke Pembaca Artikel Detail) -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-lg">
+                Berita & Liputan
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">
+                Kabar & Kegiatan Pondok Terbaru
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Klik artikel untuk membaca lengkap atau tambahkan berita baru lewat tab <strong>CMS & Kode</strong>.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="openArticle('wisuda-tahfidz-angkatan-14')"
+              class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+            >
+              <span>Buka Pembaca Berita</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="homeNewsGrid" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BANNER PSB + FORMULIR PENDAFTARAN PSB ONLINE TERINTEGRASI -->
+    <section id="psb-section" class="py-16 sm:py-24 bg-slate-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white p-6 sm:p-10 lg:p-14 shadow-xl">
+          <div class="grid lg:grid-cols-12 gap-10 items-start">
+            <!-- Informasi PSB & Jadwal -->
+            <div class="lg:col-span-5 space-y-5">
+              <span id="psbStatusPill" class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                Pendaftaran Dibuka • TA 2027/2028
+              </span>
+              <h2 id="psbBannerTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight">
+                Pendaftaran Santri Baru Online
+              </h2>
+              <p class="text-emerald-100/90 text-sm leading-relaxed">
+                Lengkapi formulir pendaftaran awal berikut. Data otomatis dicatat ke pratinjau baris Google Sheets di bawah ini, dan jika Anda mengisi URL Google Apps Script Web App, data juga dikirim langsung ke Spreadsheet pondok.
+              </p>
+
+              <div class="bg-emerald-950/60 border border-emerald-700/70 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm">
+                <p><strong class="text-amber-300">Gelombang 1:</strong> <span id="psbGel1">1 Januari – 31 Maret 2027</span></p>
+                <p><strong class="text-amber-300">Gelombang 2:</strong> <span id="psbGel2">1 April – 31 Mei 2027</span></p>
+                <p class="text-emerald-200/80 pt-1">
+                  Endpoint Apps Script: <code id="psbScriptDisplay" class="text-amber-200 break-all">Mode Simulasi Lokal (Belum diset)</code>
+                </p>
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button
+                  type="button"
+                  onclick="switchView('cms')"
+                  class="inline-flex items-center gap-2 text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2.5 rounded-xl transition cursor-pointer"
+                >
+                  <i data-lucide="settings" class="w-4 h-4 text-amber-300"></i>
+                  <span>Atur URL Google Apps Script</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="openBrosurModal()"
+                  class="inline-flex items-center gap-2 text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2.5 rounded-xl transition cursor-pointer"
+                >
+                  <i data-lucide="file-text" class="w-4 h-4 text-amber-300"></i>
+                  <span>Lihat Brosur & Biaya</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Formulir PSB -->
+            <div class="lg:col-span-7 bg-white text-slate-800 rounded-2xl p-6 sm:p-8 shadow-lg">
+              <h3 class="text-xl font-extrabold text-slate-900 mb-1">Formulir Pendaftaran Calon Santri</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mb-5">Semua kolom bertanda * wajib diisi.</p>
+
+              <form id="inlinePsbForm" onsubmit="handlePsbSubmit(event, 'inline')" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Calon Santri *</label>
+                  <input type="text" name="namaSantri" required placeholder="Contoh: Muhammad Rayhan Pratama" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-700" />
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang Pendidikan *</label>
+                    <select name="jenjang" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-emerald-700">
+                      <option value="MTs (Setara SMP)">MTs (Setara SMP)</option>
+                      <option value="MA (Setara SMA)">MA (Setara SMA)</option>
+                      <option value="Takhassus Tahfidz">Takhassus Tahfidz</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Asrama *</label>
+                    <select name="asrama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-emerald-700">
+                      <option value="Putra">Asrama Putra</option>
+                      <option value="Putri">Asrama Putri</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Wali Santri *</label>
+                    <input type="text" name="namaWali" required placeholder="Nama Ayah / Ibu" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-700" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Wali *</label>
+                    <input type="tel" name="noWa" required placeholder="081234567890" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-700" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Asal Sekolah</label>
+                  <input type="text" name="catatan" placeholder="Contoh: Asal SD Negeri 2 Depok, minat tahfidz" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-700" />
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-md transition cursor-pointer">
+                  Kirim Pendaftaran Santri Baru
+                </button>
+              </form>
+
+              <!-- Hasil Submit & Tombol Konfirmasi WA -->
+              <div id="inlinePsbResult" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+                <p id="inlinePsbMsg" class="text-sm font-semibold text-emerald-950"></p>
+                <a id="inlinePsbWaConfirm" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  <span>Konfirmasi Pendaftaran ke WhatsApp Admin</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pratinjau Baris Google Sheets (Lokal + Pengiriman) -->
+          <div class="mt-10 bg-white text-slate-800 rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="font-extrabold text-slate-900 text-base">Pratinjau Baris Data Pendaftaran (Google Sheets)</h4>
+                <p class="text-xs text-slate-500">Menampilkan pendaftar yang masuk pada sesi/browser ini untuk pengujian alur PSB.</p>
+              </div>
+              <button type="button" onclick="clearPsbEntries()" class="text-xs font-bold text-rose-700 hover:text-rose-800 px-3 py-1.5 rounded-lg bg-rose-50 cursor-pointer self-start sm:self-auto">
+                Reset Data Uji
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                    <th class="py-2.5 px-3 font-bold">Waktu</th>
+                    <th class="py-2.5 px-3 font-bold">Nama Santri</th>
+                    <th class="py-2.5 px-3 font-bold">Jenjang</th>
+                    <th class="py-2.5 px-3 font-bold">Wali & WA</th>
+                    <th class="py-2.5 px-3 font-bold">Status Kirim</th>
+                  </tr>
+                </thead>
+                <tbody id="psbTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 2: PEMBACA DETAIL ARTIKEL BERITA DINAMIS (?slug=...)         -->
+  <!-- ===================================================================== -->
+  <section id="view-berita" class="hidden py-12 sm:py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <button
+          type="button"
+          onclick="switchView('beranda', 'kabar')"
+          class="inline-flex items-center gap-2 text-sm font-bold text-emerald-800 hover:text-emerald-950 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-2xs cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Kembali ke Kabar Pondok</span>
+        </button>
+
+        <span id="readerSlugBadge" class="text-xs font-mono bg-slate-200/80 text-slate-700 px-3 py-1 rounded-lg">
+          slug: -
+        </span>
+      </div>
+
+      <article id="articleDetailCard" class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+        <img
+          id="readerImg"
+          src=""
+          alt=""
+          onerror="this.src='https://placehold.co/900x420/065f46/ffffff?text=Kabar+Pondok+Pesantren'"
+          class="w-full max-h-[420px] object-cover bg-slate-100"
+        />
+        <div class="p-6 sm:p-10">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-700 uppercase tracking-wider mb-3">
+            <span id="readerCategory">Prestasi</span>
+            <span>•</span>
+            <time id="readerDate">2026-12-10</time>
+          </div>
+          <h1 id="readerTitle" class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight mb-4"></h1>
+          <p id="readerSummary" class="text-base text-slate-600 border-l-4 border-amber-500 pl-4 py-1.5 mb-6 bg-amber-50/40 rounded-r-lg"></p>
+          <div id="readerBody" class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base"></div>
+        </div>
+      </article>
+
+      <!-- Berita Terkait -->
+      <div class="mt-12">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-4">Berita Pondok Lainnya</h2>
+        <div id="relatedNewsGrid" class="grid sm:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAMPILAN 3: SIMULATOR CMS LANGSUNG & EKSPOR FILE PROYEK SIAP PAKAI     -->
+  <!-- ===================================================================== -->
+  <section id="view-cms" class="hidden py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg">
+            Workspace Pengurus & Developer
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2">
+            Simulator CMS & File Proyek Siap Pakai
+          </h1>
+          <p class="text-sm text-slate-600 mt-1">
+            Ubah info PSB, profil pondok, atau tambah berita baru secara langsung, lalu salin/unduh file proyek lengkap.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="switchView('beranda')"
+          class="inline-flex items-center gap-2 bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-xs cursor-pointer self-start md:self-auto"
+        >
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span>Lihat Hasil di Beranda</span>
+        </button>
+      </div>
+
+      <!-- Tab Workspace -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button type="button" onclick="switchCmsTab('editor')" id="cmsTabBtn-editor" class="cms-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white cursor-pointer">
+          1. Edit Info PSB, Profil & Tambah Berita
+        </button>
+        <button type="button" onclick="switchCmsTab('files')" id="cmsTabBtn-files" class="cms-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-300 cursor-pointer">
+          2. Salin & Unduh File Proyek (7 File)
+        </button>
+      </div>
+
+      <!-- SUB-TAB 1: EDITOR LIVE CMS & GOOGLE APPS SCRIPT -->
+      <div id="cmsPanel-editor" class="grid lg:grid-cols-12 gap-8">
+        <!-- Kolom Kiri: Pengaturan PSB, Profil & Apps Script -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-4">Pengaturan PSB, Profil & Google Sheets</h2>
+            <form id="cmsSettingsForm" onsubmit="saveCmsSettings(event)" class="space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pondok</label>
+                  <input type="text" id="cfgNamaPondok" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">No. WA Admin (628...)</label>
+                  <input type="text" id="cfgWaAdmin" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Santri</label>
+                  <input type="text" id="cfgTotalSantri" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Asatidz</label>
+                  <input type="text" id="cfgTotalGuru" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Banner PSB</label>
+                <input type="text" id="cfgPsbTitle" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jadwal Gelombang 1</label>
+                  <input type="text" id="cfgGel1" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Jadwal Gelombang 2</label>
+                  <input type="text" id="cfgGel2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script (Opsional untuk Kirim Nyata)</label>
+                <input type="url" id="cfgAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+
+              <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="cfgPsbOpen" class="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                <span>Status Pendaftaran Santri Baru (PSB) Sedang Dibuka</span>
+              </label>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit" class="bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer">
+                  Simpan & Terapkan ke Web
+                </button>
+                <button type="button" onclick="resetAllCmsData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer">
+                  Kembalikan Bawaan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Tambah Berita Baru + Daftar Berita Aktif -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h2 class="text-lg font-extrabold text-slate-900 mb-4">Tambah Kabar / Berita Baru</h2>
+            <form id="cmsAddNewsForm" onsubmit="addCmsNews(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Berita *</label>
+                <input type="text" id="newsTitleInput" required placeholder="Contoh: Kajian Kitab Kuning Ramadhan Bersama Masayikh" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                  <select id="newsCategoryInput" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="Kegiatan Santri">Kegiatan Santri</option>
+                    <option value="Prestasi">Prestasi</option>
+                    <option value="Kajian & Dakwah">Kajian & Dakwah</option>
+                    <option value="Pengumuman">Pengumuman</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+                  <input type="date" id="newsDateInput" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Foto Utama (Opsional)</label>
+                <input type="url" id="newsImgInput" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ringkasan Singkat *</label>
+                <input type="text" id="newsSummaryInput" required placeholder="Ringkasan 1-2 kalimat untuk kartu beranda" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Isi Artikel Lengkap *</label>
+                <textarea id="newsBodyInput" rows="4" required placeholder="Tulis isi artikel lengkap di sini (pisahkan paragraf dengan baris kosong)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+              </div>
+
+              <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl cursor-pointer">
+                Terbitkan Berita ke Beranda & Pembaca Detail
+              </button>
+            </form>
+          </div>
+
+          <!-- Daftar Berita Tersimpan -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">Berita Aktif di Pratinjau</h3>
+            <div id="cmsNewsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: SALIN & UNDUH FILE PROYEK SIAP PAKAI -->
+      <div id="cmsPanel-files" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+        <div class="flex flex-wrap gap-2 pb-4 mb-5 border-b border-slate-200">
+          <button type="button" onclick="selectProjectFile('index.html', this)" class="proj-file-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-800 text-white cursor-pointer">index.html</button>
+          <button type="button" onclick="selectProjectFile('berita.html', this)" class="proj-file-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 cursor-pointer">berita.html</button>
+          <button type="button" onclick="selectProjectFile('admin/config.yml', this)" class="proj-file-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 cursor-pointer">admin/config.yml</button>
+          <button type="button" onclick="selectProjectFile('admin/index.html', this)" class="proj-file-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 cursor-pointer">admin/index.html</button>
+          <button type="button" onclick="selectProjectFile('scripts/build-berita-index.mjs', this)" class="proj-file-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 cursor-pointer">scripts/build-berita-index.mjs</button>
+          <button type="button" onclick="selectProjectFile('package.json', this)" class="proj-file-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 cursor-pointer">package.json</button>
+          <button type="button" onclick="selectProjectFile('google-apps-script.gs', this)" class="proj-file-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 cursor-pointer">google-apps-script.gs</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <span class="text-xs text-slate-500">File terpilih:</span>
+            <code id="selectedFilePath" class="text-sm font-bold text-emerald-800 ml-1">index.html</code>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="copyCurrentProjectFile()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>Salin Kode</span>
+            </button>
+            <button type="button" onclick="downloadCurrentProjectFile()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Unduh File</span>
+            </button>
+          </div>
+        </div>
+
+        <pre class="bg-slate-950 text-emerald-100 p-4 sm:p-5 rounded-2xl overflow-x-auto text-xs leading-relaxed max-h-[520px]"><code id="projectFileCode"></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER 3 KOLOM + PETA LOKASI                                          -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-300 pt-16 pb-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10 pb-12 border-b border-slate-800">
+        <!-- Kolom 1 -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-amber-400">
+              <i data-lucide="book-open-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="block text-xs text-emerald-400 font-semibold">Pondok Pesantren</span>
+              <span id="footerPondokName" class="block text-lg font-extrabold text-white">Al-Hikmah Nusantara</span>
+            </div>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Jl. Kaliurang Km. 14,5, Umbulmartani, Kec. Ngemplak, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55584.
+          </p>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="phone" class="w-4 h-4 text-amber-400"></i>
+              <span id="footerWaText">0812-3456-7890 (Humas & PSB)</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="mail" class="w-4 h-4 text-amber-400"></i>
+              <span>info@alhikmahnusantara.ponpes.id</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+              <span>Jam Kunjung Wali Santri: Ahad, 08.00–16.00 WIB</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Kolom 2 -->
+        <div>
+          <h3 class="text-white font-bold text-base mb-4">Tautan Cepat & Sistem</h3>
+          <ul class="space-y-2.5 text-sm text-slate-400">
+            <li><button type="button" onclick="switchView('beranda', 'psb-section')" class="hover:text-amber-400 transition cursor-pointer">Formulir Pendaftaran Santri Baru (PSB)</button></li>
+            <li><button type="button" onclick="openBrosurModal()" class="hover:text-amber-400 transition cursor-pointer">Unduh Brosur & Rincian Biaya</button></li>
+            <li><button type="button" onclick="openArticle('wisuda-tahfidz-angkatan-14')" class="hover:text-amber-400 transition cursor-pointer">Pembaca Detail Berita Pondok</button></li>
+            <li><button type="button" onclick="switchView('cms')" class="hover:text-amber-400 transition cursor-pointer">Simulator CMS & Ekspor File Proyek</button></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 3: Peta Lokasi -->
+        <div>
+          <h3 class="text-white font-bold text-base mb-4">Lokasi Pondok Pesantren</h3>
+          <div class="rounded-2xl overflow-hidden border border-slate-700 h-44 bg-slate-800">
+            <iframe
+              title="Peta Lokasi Pondok Pesantren"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=110.4100%2C-7.7050%2C110.4300%2C-7.6850&amp;layer=mapnik&amp;marker=-7.6950%2C110.4200"
+              class="w-full h-full border-0"
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+        <p>&copy; 2026 <span id="copyrightPondok">Pondok Pesantren Al-Hikmah Nusantara</span>. Hak Cipta Dilindungi.</p>
+        <p>Terintegrasi Beranda, Pembaca Berita, Simulator CMS & Ekspor Proyek</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOMBOL WHATSAPP MELAYANG -->
+  <a
+    id="floatingWaBtn"
+    href="https://wa.me/6281234567890"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat WhatsApp Admin PSB"
+    class="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-4 py-3.5 rounded-full shadow-xl shadow-emerald-950/30 transition transform hover:scale-105"
+  >
+    <i data-lucide="message-circle" class="w-5 h-5"></i>
+    <span class="hidden sm:inline">Tanya Admin PSB</span>
+  </a>
+
+  <!-- MODAL PSB CEPAT -->
+  <div id="psbModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative my-8">
+      <button type="button" onclick="closePsbModal()" aria-label="Tutup Modal" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <span class="inline-block text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg mb-2">PSB Online</span>
+      <h3 class="text-2xl font-extrabold text-slate-900">Pendaftaran Awal Santri Baru</h3>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">Data langsung tercatat ke pratinjau baris Google Sheets & siap dikonfirmasi ke WhatsApp.</p>
+
+      <form id="modalPsbForm" onsubmit="handlePsbSubmit(event, 'modal')" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Calon Santri *</label>
+          <input type="text" name="namaSantri" required placeholder="Contoh: Aisyah Humaira" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Jenjang *</label>
+            <select name="jenjang" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="MTs (Setara SMP)">MTs (Setara SMP)</option>
+              <option value="MA (Setara SMA)">MA (Setara SMA)</option>
+              <option value="Takhassus Tahfidz">Takhassus Tahfidz</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Asrama *</label>
+            <select name="asrama" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="Putra">Asrama Putra</option>
+              <option value="Putri">Asrama Putri</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Wali Santri *</label>
+            <input type="text" name="namaWali" required placeholder="Nama Orang Tua/Wali" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp Wali *</label>
+            <input type="tel" name="noWa" required placeholder="081234567890" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan</label>
+          <input type="text" name="catatan" placeholder="Asal sekolah atau pertanyaan singkat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-800 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md cursor-pointer">
+          Kirim Pendaftaran
+        </button>
+      </form>
+
+      <div id="modalPsbResult" class="hidden mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+        <p id="modalPsbMsg" class="text-sm font-semibold text-emerald-950"></p>
+        <div class="flex flex-wrap gap-2">
+          <a id="modalPsbWaConfirm" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Konfirmasi ke WA Admin</span>
+          </a>
+          <button type="button" onclick="closePsbModal(); switchView('beranda', 'psb-section');" class="text-xs font-bold text-emerald-900 px-3 py-2 rounded-xl bg-white border border-emerald-200 cursor-pointer">
+            Lihat Tabel Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BROSUR & RINCIAN BIAYA -->
+  <div id="brosurModal" onclick="closeBrosurModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
+      <div class="flex justify-between items-start gap-4 mb-4">
+        <div>
+          <span class="text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-lg">Informasi Brosur PSB</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-2">Ringkasan Biaya & Alur Pendaftaran</h3>
+        </div>
+        <button type="button" onclick="closeBrosurModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-sm text-slate-700 border-y border-slate-100 py-4 my-4">
+        <div class="flex justify-between"><span>Biaya Pendaftaran & Tes Seleksi</span><strong>Rp 250.000</strong></div>
+        <div class="flex justify-between"><span>Pangkal Gedung & Sarana Asrama</span><strong>Rp 3.500.000</strong></div>
+        <div class="flex justify-between"><span>Kitab, Seragam & Perlengkapan Santri</span><strong>Rp 1.450.000</strong></div>
+        <div class="flex justify-between text-emerald-800 font-bold pt-2 border-t border-slate-100"><span>Syahriah / SPP Bulanan (Makan & Asrama)</span><span>Rp 1.250.000 / bln</span></div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="downloadRingkasanBrosur()" class="flex-1 inline-flex justify-center items-center gap-2 bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 rounded-xl cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Unduh Ringkasan (.txt)</span>
+        </button>
+        <button type="button" onclick="closeBrosurModal(); openPsbModal();" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm py-3 rounded-xl cursor-pointer">
+          Daftar Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX GALERI -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-xs p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl">
+      <img
+        id="lightboxImg"
+        src=""
+        alt="Preview Fasilitas"
+        onerror="this.src='https://placehold.co/800x500/065f46/ffffff?text=Fasilitas+Pondok'"
+        class="w-full max-h-[60vh] object-cover"
+      />
+      <div class="p-6 flex justify-between items-start gap-4">
+        <div>
+          <h3 id="lightboxTitle" class="text-xl font-extrabold text-slate-900"></h3>
+          <p id="lightboxDesc" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+        <button type="button" onclick="closeLightbox()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastBox" class="fixed top-24 right-5 z-50 hidden items-center gap-3 bg-emerald-950 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-emerald-700 text-xs sm:text-sm font-semibold">
+    <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-400 shrink-0"></i>
+    <span id="toastText">Tersimpan</span>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      settings: "alhikmah_cms_settings_v1",
+      news: "alhikmah_cms_news_v1",
+      psb: "alhikmah_psb_entries_v1",
+    };
+
+    const DEFAULT_SETTINGS = {
+      namaPondok: "Al-Hikmah Nusantara",
+      waAdmin: "6281234567890",
+      totalSantri: "1.450+",
+      totalGuru: "85+",
+      psbOpen: true,
+      psbTitle: "Pendaftaran Santri Baru Online",
+      gelombang1: "1 Januari – 31 Maret 2027",
+      gelombang2: "1 April – 31 Mei 2027",
+      appsScriptUrl: "",
+    };
+
+    const DEFAULT_NEWS = [
+      {
+        slug: "wisuda-tahfidz-angkatan-14",
+        title: "Wisuda Akbar Tahfidzul Qur'an Angkatan ke-14 Meluluskan 42 Hafidz",
+        date: "2026-12-10",
+        category: "Prestasi",
+        thumbnail: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=80",
+        summary: "Suasana haru menyelimuti prosesi penyematan mahkota kepada orang tua santri yang berhasil menuntaskan hafalan 30 juz mutqin.",
+        body: [
+          "Pondok Pesantren Al-Hikmah Nusantara menggelar Wisuda Akbar Tahfidzul Qur'an Angkatan ke-14 di Masjid Jami' Al-Hikmah dengan khidmat dan penuh syukur. Sebanyak 42 santri putra dan putri dinyatakan lulus ujian tasmi' bil ghaib.",
+          "Para wisudawan telah menempuh pembinaan intensif melalui setoran harian, muraja'ah terstruktur bersama musyrif, serta penguatan adab dan pemahaman makna ayat yang dihafalkan.",
+          "Dalam tausiyahnya, Pengasuh pondok berpesan agar hafalan Al-Qur'an menjadi cahaya akhlak dalam keseharian serta terus dijaga muraja'ahnya sepanjang hayat."
+        ],
+      },
+      {
+        slug: "santri-ma-raih-emas-ksm-nasional",
+        title: "Santri MA Al-Hikmah Raih Medali Emas Kompetisi Sains Madrasah Tingkat Nasional",
+        date: "2026-11-28",
+        category: "Akademik",
+        thumbnail: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80",
+        summary: "Tim riset dan sains terintegrasi kembali mengharumkan nama pesantren pada ajang kompetisi ilmiah antar madrasah.",
+        body: [
+          "Prestasi membanggakan kembali diraih santri Madrasah Aliyah Al-Hikmah pada ajang Kompetisi Sains Madrasah (KSM) tingkat nasional. Karya riset yang memadukan sains terapan dan nilai-nilai keberlanjutan lingkungan berhasil meraih medali emas.",
+          "Keberhasilan ini membuktikan bahwa lingkungan pesantren dengan ritme ibadah dan belajar yang disiplin mampu melahirkan santri yang kritis, inovatif, dan kompetitif secara akademik."
+        ],
+      },
+      {
+        slug: "santri-mengabdi-desa-binaan",
+        title: "Program Santri Mengabdi: Bakti Sosial & Pelatihan Mengajar TPA di Desa Binaan",
+        date: "2026-11-15",
+        category: "Pengabdian",
+        thumbnail: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=900&q=80",
+        summary: "Melatih kepekaan sosial dan jiwa kepemimpinan santri tingkat akhir melalui pengabdian langsung di tengah masyarakat.",
+        body: [
+          "Sebanyak 60 santri kelas akhir mengikuti program Santri Mengabdi selama dua pekan di desa-desa binaan sekitar pondok. Kegiatan meliputi pendampingan TPA anak-anak, pengajian ibu-ibu, serta bersih lingkungan dan layanan kesehatan dasar.",
+          "Melalui pengabdian langsung, santri belajar beradaptasi dengan masyarakat sekaligus mempraktikkan ilmu dakwah dan kemasyarakatan yang telah dipelajari di pondok."
+        ],
+      },
+    ];
+
+    let appState = {
+      settings: loadJson(STORAGE_KEYS.settings, DEFAULT_SETTINGS),
+      news: loadJson(STORAGE_KEYS.news, DEFAULT_NEWS),
+      psbEntries: loadJson(STORAGE_KEYS.psb, []),
+      currentFile: "index.html",
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? { ...(Array.isArray(fallback) ? [] : fallback), ...JSON.parse(raw) } : (Array.isArray(fallback) ? [...fallback] : { ...fallback });
+      } catch (e) {
+        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
+      }
+    }
+
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn("Gagal menyimpan ke localStorage:", e);
+      }
+    }
+
+    function escapeHTML(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function slugify(text = "") {
+      return text
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-") || "berita-pondok";
+    }
+
+    function showToast(message) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastText").textContent = message;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 3200);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    }
+
+    function switchView(viewName, anchorId = "") {
+      document.getElementById("view-beranda").classList.toggle("hidden", viewName !== "beranda");
+      document.getElementById("view-berita").classList.toggle("hidden", viewName !== "berita");
+      document.getElementById("view-cms").classList.toggle("hidden", viewName !== "cms");
+
+      if (viewName === "cms") {
+        populateCmsForm();
+        renderCmsNewsList();
+        renderProjectFileViewer();
+      }
+
+      if (anchorId && viewName === "beranda") {
+        setTimeout(() => {
+          const target = document.getElementById(anchorId);
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+        }, 50);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      lucide.createIcons();
+    }
+
+    // --- RENDER PENGATURAN & BERANDA ---
+    function applySettingsToDom() {
+      const s = appState.settings;
+      const cleanWa = String(s.waAdmin || "6281234567890").replace(/\D/g, "");
+      const waText = encodeURIComponent(`Assalamu'alaikum Admin ${s.namaPondok}, saya ingin bertanya tentang pendaftaran santri baru.`);
+      const waUrl = `https://wa.me/${cleanWa}?text=${waText}`;
+
+      document.getElementById("navPondokName").textContent = s.namaPondok;
+      document.getElementById("footerPondokName").textContent = s.namaPondok;
+      document.getElementById("copyrightPondok").textContent = `Pondok Pesantren ${s.namaPondok}`;
+      document.getElementById("footerWaText").textContent = `${cleanWa} (Humas & PSB)`;
+
+      document.getElementById("navWaBtn").href = waUrl;
+      document.getElementById("mobileWaLink").href = waUrl;
+      document.getElementById("floatingWaBtn").href = waUrl;
+
+      document.getElementById("statSantri").textContent = s.totalSantri;
+      document.getElementById("statGuru").textContent = s.totalGuru;
+
+      document.getElementById("heroPsbBadge").classList.toggle("hidden", !s.psbOpen);
+      document.getElementById("heroPsbBadgeText").textContent = `${s.psbTitle} • Gelombang 1: ${s.gelombang1}`;
+
+      document.getElementById("psbStatusPill").textContent = s.psbOpen ? "Pendaftaran Dibuka • TA 2027/2028" : "Pendaftaran Ditutup Sementara";
+      document.getElementById("psbBannerTitle").textContent = s.psbTitle;
+      document.getElementById("psbGel1").textContent = s.gelombang1;
+      document.getElementById("psbGel2").textContent = s.gelombang2;
+      document.getElementById("psbScriptDisplay").textContent = s.appsScriptUrl
+        ? s.appsScriptUrl
+        : "Mode Simulasi Lokal (Atur URL Apps Script di CMS)";
+    }
+
+    function renderHomeNews() {
+      const grid = document.getElementById("homeNewsGrid");
+      const items = appState.news.slice(0, 6);
+      grid.innerHTML = items
+        .map(
+          (item) => `
+          <article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+            <img
+              src="${escapeHTML(item.thumbnail || "https://placehold.co/800x450/065f46/ffffff?text=Kabar+Pondok")}"
+              onerror="this.src='https://placehold.co/800x450/065f46/ffffff?text=Kabar+Pondok'"
+              alt="${escapeHTML(item.title)}"
+              class="w-full h-48 object-cover cursor-pointer"
+              onclick="openArticle('${escapeHTML(item.slug)}')"
+            />
+            <div class="p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 text-xs text-slate-500 mb-2">
+                  <span class="font-bold text-emerald-700">${escapeHTML(item.category || "Berita")}</span>
+                  <span>•</span>
+                  <span>${escapeHTML(item.date || "")}</span>
+                </div>
+                <h3 class="font-bold text-lg text-slate-900 mb-2 hover:text-emerald-700 transition">
+                  <button type="button" onclick="openArticle('${escapeHTML(item.slug)}')" class="text-left cursor-pointer">
+                    ${escapeHTML(item.title)}
+                  </button>
+                </h3>
+                <p class="text-sm text-slate-600 line-clamp-2 mb-4">${escapeHTML(item.summary || "")}</p>
+              </div>
+              <button
+                type="button"
+                onclick="openArticle('${escapeHTML(item.slug)}')"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 cursor-pointer self-start"
+              >
+                <span>Baca Selengkapnya</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+      lucide.createIcons();
+    }
+
+    // --- PEMBACA DETAIL ARTIKEL ---
+    function openArticle(slug) {
+      const article = appState.news.find((n) => n.slug === slug) || appState.news[0];
+      if (!article) return;
+
+      document.getElementById("readerSlugBadge").textContent = `slug: ${article.slug}`;
+      document.getElementById("readerImg").src = article.thumbnail || "https://placehold.co/900x420/065f46/ffffff?text=Kabar+Pondok";
+      document.getElementById("readerImg").alt = article.title;
+      document.getElementById("readerCategory").textContent = article.category || "Berita";
+      document.getElementById("readerDate").textContent = article.date || "";
+      document.getElementById("readerTitle").textContent = article.title;
+      document.getElementById("readerSummary").textContent = article.summary || "";
+
+      const paragraphs = Array.isArray(article.body)
+        ? article.body
+        : String(article.body || "").split(/\n{2,}/).filter(Boolean);
+
+      document.getElementById("readerBody").innerHTML = paragraphs
+        .map((p) => `<p>${escapeHTML(p).replace(/\n/g, "<br />")}</p>`)
+        .join("");
+
+      const others = appState.news.filter((n) => n.slug !== article.slug).slice(0, 4);
+      document.getElementById("relatedNewsGrid").innerHTML = others
+        .map(
+          (other) => `
+          <button
+            type="button"
+            onclick="openArticle('${escapeHTML(other.slug)}')"
+            class="text-left rounded-2xl border border-slate-200 bg-white p-4 hover:border-emerald-500 transition cursor-pointer"
+          >
+            <div class="text-xs font-bold text-emerald-700 mb-1">${escapeHTML(other.category)} • ${escapeHTML(other.date)}</div>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(other.title)}</div>
+          </button>
+        `
+        )
+        .join("");
+
+      switchView("berita");
+    }
+
+    // --- TAB PROGRAM & GALERI ---
+    function switchProgramTab(tabName) {
+      document.querySelectorAll(".prog-content").forEach((el) => el.classList.add("hidden"));
+      document.querySelectorAll(".prog-tab").forEach((btn) => {
+        btn.classList.remove("bg-emerald-800", "text-white", "shadow-sm");
+        btn.classList.add("bg-white", "text-slate-600");
+      });
+      document.getElementById("content-" + tabName).classList.remove("hidden");
+      const active = document.getElementById("tab-" + tabName);
+      active.classList.remove("bg-white", "text-slate-600");
+      active.classList.add("bg-emerald-800", "text-white", "shadow-sm");
+    }
+
+    function filterGallery(category, btnEl) {
+      document.querySelectorAll(".gal-filter").forEach((b) => {
+        b.classList.remove("bg-emerald-800", "text-white");
+        b.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
+      });
+      btnEl.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
+      btnEl.classList.add("bg-emerald-800", "text-white");
+
+      document.querySelectorAll(".gal-item").forEach((item) => {
+        item.classList.toggle("hidden", category !== "all" && item.dataset.category !== category);
+      });
+    }
+
+    function openLightbox(title, desc, imgSrc) {
+      document.getElementById("lightboxTitle").textContent = title;
+      document.getElementById("lightboxDesc").textContent = desc;
+      document.getElementById("lightboxImg").src = imgSrc;
+      const m = document.getElementById("lightboxModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const m = document.getElementById("lightboxModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // --- MODAL PSB & BROSUR ---
+    function openPsbModal() {
+      document.getElementById("modalPsbResult").classList.add("hidden");
+      const m = document.getElementById("psbModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closePsbModal() {
+      const m = document.getElementById("psbModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function openBrosurModal() {
+      const m = document.getElementById("brosurModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeBrosurModal() {
+      const m = document.getElementById("brosurModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function downloadRingkasanBrosur() {
+      const s = appState.settings;
+      const content = [
+        `BROSUR RINGKAS PSB - PONDOK PESANTREN ${s.namaPondok.toUpperCase()}`,
+        `Judul: ${s.psbTitle}`,
+        `Gelombang 1: ${s.gelombang1}`,
+        `Gelombang 2: ${s.gelombang2}`,
+        `Kontak WhatsApp Admin: ${s.waAdmin}`,
+        "",
+        "Rincian Biaya Acuan:",
+        "- Biaya Pendaftaran & Tes Seleksi: Rp 250.000",
+        "- Pangkal Gedung & Sarana Asrama: Rp 3.500.000",
+        "- Kitab, Seragam & Perlengkapan: Rp 1.450.000",
+        "- Syahriah / SPP Bulanan: Rp 1.250.000 / bulan"
+      ].join("\n");
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "brosur-psb-pondok.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Ringkasan brosur PSB berhasil diunduh.");
+    }
+
+    // --- SUBMIT FORMULIR PSB + GOOGLE APPS SCRIPT + TABEL PRATINJAU ---
+    async function handlePsbSubmit(event, source) {
+      event.preventDefault();
+      const form = event.target;
+      const data = Object.fromEntries(new FormData(form).entries());
+      const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+      let statusLabel = "Tercatat Lokal (Simulasi)";
+
+      if (appState.settings.appsScriptUrl) {
+        try {
+          await fetch(appState.settings.appsScriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(data),
+          });
+          statusLabel = "Terkirim ke Google Sheets";
+        } catch (err) {
+          statusLabel = "Gagal kirim ke Sheet (Tersimpan Lokal)";
+        }
+      }
+
+      const entry = {
+        waktu: nowStr,
+        namaSantri: data.namaSantri,
+        jenjang: data.jenjang,
+        asrama: data.asrama,
+        namaWali: data.namaWali,
+        noWa: data.noWa,
+        catatan: data.catatan || "-",
+        status: statusLabel,
+      };
+
+      appState.psbEntries.unshift(entry);
+      saveJson(STORAGE_KEYS.psb, appState.psbEntries);
+      renderPsbTable();
+
+      const cleanWa = String(appState.settings.waAdmin || "6281234567890").replace(/\D/g, "");
+      const waMsg = encodeURIComponent(
+        `Assalamu'alaikum Admin PSB ${appState.settings.namaPondok}, saya ${data.namaWali} (${data.noWa}) telah mendaftarkan ananda ${data.namaSantri} (${data.jenjang}, ${data.asrama}).`
+      );
+      const waHref = `https://wa.me/${cleanWa}?text=${waMsg}`;
+
+      const msgText = `Alhamdulillah, pendaftaran ananda ${data.namaSantri} (${data.jenjang}) berhasil diproses. Status: ${statusLabel}.`;
+
+      if (source === "inline") {
+        document.getElementById("inlinePsbMsg").textContent = msgText;
+        document.getElementById("inlinePsbWaConfirm").href = waHref;
+        document.getElementById("inlinePsbResult").classList.remove("hidden");
+      } else {
+        document.getElementById("modalPsbMsg").textContent = msgText;
+        document.getElementById("modalPsbWaConfirm").href = waHref;
+        document.getElementById("modalPsbResult").classList.remove("hidden");
+      }
+
+      form.reset();
+      showToast("Data pendaftaran PSB berhasil dicatat.");
+      lucide.createIcons();
+    }
+
+    function renderPsbTable() {
+      const tbody = document.getElementById("psbTableBody");
+      if (!appState.psbEntries.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 px-3 text-center text-slate-400 text-xs sm:text-sm">
+              Belum ada data pendaftar pada sesi ini. Coba isi formulir PSB di atas untuk melihat baris data muncul otomatis.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = appState.psbEntries
+        .map(
+          (row) => `
+          <tr>
+            <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHTML(row.waktu)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHTML(row.namaSantri)} <span class="text-xs font-normal text-slate-500">(${escapeHTML(row.asrama)})</span></td>
+            <td class="py-2.5 px-3 text-emerald-800 font-semibold">${escapeHTML(row.jenjang)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHTML(row.namaWali)} • ${escapeHTML(row.noWa)}</td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHTML(row.status)}</span></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function clearPsbEntries() {
+      appState.psbEntries = [];
+      saveJson(STORAGE_KEYS.psb, []);
+      renderPsbTable();
+      showToast("Data uji pendaftaran direset.");
+    }
+
+    // --- SIMULATOR CMS ---
+    function switchCmsTab(tab) {
+      document.getElementById("cmsPanel-editor").classList.toggle("hidden", tab !== "editor");
+      document.getElementById("cmsPanel-files").classList.toggle("hidden", tab !== "files");
+
+      document.getElementById("cmsTabBtn-editor").className =
+        tab === "editor"
+          ? "cms-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white cursor-pointer"
+          : "cms-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-300 cursor-pointer";
+
+      document.getElementById("cmsTabBtn-files").className =
+        tab === "files"
+          ? "cms-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white cursor-pointer"
+          : "cms-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-300 cursor-pointer";
+
+      if (tab === "files") renderProjectFileViewer();
+    }
+
+    function populateCmsForm() {
+      const s = appState.settings;
+      document.getElementById("cfgNamaPondok").value = s.namaPondok;
+      document.getElementById("cfgWaAdmin").value = s.waAdmin;
+      document.getElementById("cfgTotalSantri").value = s.totalSantri;
+      document.getElementById("cfgTotalGuru").value = s.totalGuru;
+      document.getElementById("cfgPsbTitle").value = s.psbTitle;
+      document.getElementById("cfgGel1").value = s.gelombang1;
+      document.getElementById("cfgGel2").value = s.gelombang2;
+      document.getElementById("cfgAppsScriptUrl").value = s.appsScriptUrl || "";
+      document.getElementById("cfgPsbOpen").checked = Boolean(s.psbOpen);
+      document.getElementById("newsDateInput").value = new Date().toISOString().slice(0, 10);
+    }
+
+    function saveCmsSettings(event) {
+      event.preventDefault();
+      appState.settings = {
+        namaPondok: document.getElementById("cfgNamaPondok").value.trim() || DEFAULT_SETTINGS.namaPondok,
+        waAdmin: document.getElementById("cfgWaAdmin").value.trim() || DEFAULT_SETTINGS.waAdmin,
+        totalSantri: document.getElementById("cfgTotalSantri").value.trim() || DEFAULT_SETTINGS.totalSantri,
+        totalGuru: document.getElementById("cfgTotalGuru").value.trim() || DEFAULT_SETTINGS.totalGuru,
+        psbTitle: document.getElementById("cfgPsbTitle").value.trim() || DEFAULT_SETTINGS.psbTitle,
+        gelombang1: document.getElementById("cfgGel1").value.trim() || DEFAULT_SETTINGS.gelombang1,
+        gelombang2: document.getElementById("cfgGel2").value.trim() || DEFAULT_SETTINGS.gelombang2,
+        appsScriptUrl: document.getElementById("cfgAppsScriptUrl").value.trim(),
+        psbOpen: document.getElementById("cfgPsbOpen").checked,
+      };
+      saveJson(STORAGE_KEYS.settings, appState.settings);
+      applySettingsToDom();
+      showToast("Pengaturan pondok & PSB berhasil diterapkan.");
+    }
+
+    function addCmsNews(event) {
+      event.preventDefault();
+      const title = document.getElementById("newsTitleInput").value.trim();
+      const category = document.getElementById("newsCategoryInput").value;
+      const date = document.getElementById("newsDateInput").value || new Date().toISOString().slice(0, 10);
+      const thumbnail = document.getElementById("newsImgInput").value.trim() || "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=900&q=80";
+      const summary = document.getElementById("newsSummaryInput").value.trim();
+      const bodyRaw = document.getElementById("newsBodyInput").value.trim();
+
+      const baseSlug = slugify(title);
+      const uniqueSlug = appState.news.some((n) => n.slug === baseSlug) ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
+
+      const newArticle = {
+        slug: uniqueSlug,
+        title,
+        category,
+        date,
+        thumbnail,
+        summary,
+        body: bodyRaw.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean),
+      };
+
+      appState.news.unshift(newArticle);
+      saveJson(STORAGE_KEYS.news, appState.news);
+      renderHomeNews();
+      renderCmsNewsList();
+      event.target.reset();
+      document.getElementById("newsDateInput").value = new Date().toISOString().slice(0, 10);
+      showToast("Berita baru berhasil diterbitkan ke pratinjau.");
+    }
+
+    function deleteCmsNews(slug) {
+      if (appState.news.length <= 1) {
+        showToast("Minimal sisakan 1 berita contoh.");
+        return;
+      }
+      appState.news = appState.news.filter((n) => n.slug !== slug);
+      saveJson(STORAGE_KEYS.news, appState.news);
+      renderHomeNews();
+      renderCmsNewsList();
+      showToast("Berita dihapus dari pratinjau.");
+    }
+
+    function renderCmsNewsList() {
+      const list = document.getElementById("cmsNewsList");
+      list.innerHTML = appState.news
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-slate-900 truncate">${escapeHTML(item.title)}</p>
+              <p class="text-xs text-slate-500">${escapeHTML(item.category)} • ${escapeHTML(item.date)} • <span class="font-mono">${escapeHTML(item.slug)}</span></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openArticle('${escapeHTML(item.slug)}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold cursor-pointer">Baca</button>
+              <button type="button" onclick="deleteCmsNews('${escapeHTML(item.slug)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold cursor-pointer">Hapus</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function resetAllCmsData() {
+      appState.settings = { ...DEFAULT_SETTINGS };
+      appState.news = [...DEFAULT_NEWS];
+      saveJson(STORAGE_KEYS.settings, appState.settings);
+      saveJson(STORAGE_KEYS.news, appState.news);
+      populateCmsForm();
+      applySettingsToDom();
+      renderHomeNews();
+      renderCmsNewsList();
+      showToast("Data CMS dikembalikan ke setelan awal.");
+    }
+
+    // --- KUMPULAN FILE PROYEK SIAP PAKAI ---
+    function getProjectFiles() {
+      const s = appState.settings;
+      const configYml = [
+        "backend:",
+        "  name: git-gateway",
+        "  branch: main",
+        "",
+        'media_folder: "assets/img/uploads"',
+        'public_folder: "/assets/img/uploads"',
+        'locale: "id"',
+        "",
+        "collections:",
+        "  - name: berita",
+        '    label: "Kabar & Kegiatan Pondok"',
+        '    folder: "content/berita"',
+        "    create: true",
+        '    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"',
+        "    fields:",
+        '      - { label: "Judul Berita", name: "title", widget: "string", required: true }',
+        '      - { label: "Tanggal Terbit", name: "date", widget: "datetime", format: "YYYY-MM-DD", time_format: false }',
+        '      - { label: "Kategori", name: "category", widget: "select", options: ["Kegiatan Santri", "Prestasi", "Kajian & Dakwah", "Pengumuman"] }',
+        '      - { label: "Foto Utama", name: "thumbnail", widget: "image", required: true }',
+        '      - { label: "Ringkasan Singkat", name: "summary", widget: "text" }',
+        '      - { label: "Isi Artikel Lengkap", name: "body", widget: "markdown" }',
+        "",
+        "  - name: pengaturan",
+        '    label: "Informasi PSB & Profil"',
+        "    files:",
+        '      - label: "Info PSB"',
+        '        name: "info_psb"',
+        '        file: "content/settings/psb.json"',
+        "        fields:",
+        '          - { label: "Status Dibuka", name: "status_buka", widget: "boolean", default: true }',
+        '          - { label: "Judul Banner PSB", name: "judul_banner", widget: "string" }',
+        '          - { label: "Jadwal Gelombang 1", name: "gelombang_1", widget: "string" }',
+        '          - { label: "Jadwal Gelombang 2", name: "gelombang_2", widget: "string" }',
+        "",
+        '      - label: "Profil & Kontak"',
+        '        name: "profil_umum"',
+        '        file: "content/settings/profil.json"',
+        "        fields:",
+        '          - { label: "Nama Pondok", name: "nama_pondok", widget: "string" }',
+        '          - { label: "No. WA Admin", name: "wa_admin", widget: "string" }',
+        '          - { label: "Total Santri", name: "total_santri", widget: "string" }',
+        '          - { label: "Total Asatidz", name: "total_guru", widget: "string" }'
+      ].join("\n");
+
+      const adminIndexHtml = [
+        "<!doctype html>",
+        '<html lang="id">',
+        "<head>",
+        '  <meta charset="utf-8" />',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+        `  <title>Panel Admin — ${s.namaPondok}</title>`,
+        '  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"><\/script>',
+        "</head>",
+        "<body>",
+        '  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"><\/script>',
+        "</body>",
+        "</html>"
+      ].join("\n");
+
+      const buildScriptMjs = [
+        'import fs from "node:fs";',
+        'import path from "node:path";',
+        "",
+        'const BERITA_DIR = path.resolve("content/berita");',
+        'const OUTPUT_FILE = path.resolve("content/berita-index.json");',
+        "",
+        "function parseFrontmatterAndBody(raw) {",
+        '  const match = raw.replace(/\\r\\n/g, "\\n").match(/^---\\s*\\n([\\s\\S]*?)\\n---\\s*\\n?([\\s\\S]*)$/);',
+        "  if (!match) return { meta: {}, body: raw.trim() };",
+        "  const meta = {};",
+        '  for (const line of match[1].split("\\n")) {',
+        '    const idx = line.indexOf(":");',
+        "    if (idx === -1) continue;",
+        "    const k = line.slice(0, idx).trim();",
+        '    const v = line.slice(idx + 1).trim().replace(/^["\']|["\']$/g, "");',
+        "    meta[k] = v;",
+        "  }",
+        "  return { meta, body: match[2].trim() };",
+        "}",
+        "",
+        "fs.mkdirSync(path.dirname(OUTPUT_FILE), { recursive: true });",
+        "const files = fs.existsSync(BERITA_DIR) ? fs.readdirSync(BERITA_DIR).filter((f) => f.endsWith(\".md\")) : [];",
+        "const list = files.map((file) => {",
+        '  const { meta, body } = parseFrontmatterAndBody(fs.readFileSync(path.join(BERITA_DIR, file), "utf8"));',
+        "  return {",
+        '    slug: file.replace(/\\.md$/, ""),',
+        '    title: meta.title || "",',
+        '    date: meta.date || "",',
+        '    category: meta.category || "Berita",',
+        '    thumbnail: meta.thumbnail || "",',
+        '    summary: meta.summary || "",',
+        '    paragraphs: body.split(/\\n{2,}/).map((p) => p.trim()).filter(Boolean)',
+        "  };",
+        "}).sort((a, b) => String(b.date).localeCompare(String(a.date)));",
+        "",
+        'fs.writeFileSync(OUTPUT_FILE, JSON.stringify(list, null, 2) + "\\n", "utf8");',
+        'console.log("Generated content/berita-index.json:", list.length);'
+      ].join("\n");
+
+      const packageJson = JSON.stringify(
+        {
+          name: "pondok-pesantren-web",
+          private: true,
+          type: "module",
+          scripts: {
+            build: "node scripts/build-berita-index.mjs",
+          },
+        },
+        null,
+        2
+      );
+
+      const googleAppsScript = [
+        "function doPost(e) {",
+        "  try {",
+        "    const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();",
+        "    const data = JSON.parse(e.postData.contents);",
+        "    sheet.appendRow([",
+        "      new Date(),",
+        '      data.namaSantri || "",',
+        '      data.jenjang || "",',
+        '      data.asrama || "",',
+        '      data.namaWali || "",',
+        '      data.noWa || "",',
+        '      data.catatan || ""',
+        "    ]);",
+        "    return ContentService",
+        '      .createTextOutput(JSON.stringify({ status: "ok" }))',
+        "      .setMimeType(ContentService.MimeType.JSON);",
+        "  } catch (err) {",
+        "    return ContentService",
+        '      .createTextOutput(JSON.stringify({ status: "error", message: err.message }))',
+        "      .setMimeType(ContentService.MimeType.JSON);",
+        "  }",
+        "}"
+      ].join("\n");
+
+      const beritaHtml = [
+        "<!doctype html>",
+        '<html lang="id">',
+        "<head>",
+        '  <meta charset="UTF-8" />',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+        "  <title>Detail Berita Pondok</title>",
+        '  <script src="https://cdn.tailwindcss.com"><\/script>',
+        "</head>",
+        '<body class="bg-slate-50 text-slate-800 p-6">',
+        '  <main id="article" class="max-w-3xl mx-auto bg-white p-8 rounded-2xl border border-slate-200">Memuat berita...</main>',
+        "  <script>",
+        "    (async () => {",
+        "      const slug = new URLSearchParams(location.search).get('slug');",
+        "      const res = await fetch('/content/berita-index.json');",
+        "      const list = await res.json();",
+        "      const item = list.find((x) => x.slug === slug) || list[0];",
+        "      if (!item) return;",
+        "      document.title = item.title;",
+        "      const bodyHtml = (item.paragraphs || []).map((p) => `<p class='mt-4 leading-relaxed text-slate-700'>${p}</p>`).join('');",
+        "      document.getElementById('article').innerHTML = `",
+        "        <a href='/' class='text-sm font-bold text-emerald-700'>← Beranda</a>",
+        "        <div class='text-xs font-bold text-emerald-700 mt-4'>${item.category} • ${item.date}</div>",
+        "        <h1 class='text-3xl font-extrabold text-slate-900 mt-1'>${item.title}</h1>",
+        "        ${item.thumbnail ? `<img src='${item.thumbnail}' class='w-full h-72 object-cover rounded-xl mt-5' />` : ''}",
+        "        ${bodyHtml}",
+        "      `;",
+        "    })();",
+        "  <\/script>",
+        "</body>",
+        "</html>"
+      ].join("\n");
+
+      const indexExportHtml = [
+        "<!doctype html>",
+        '<html lang="id">',
+        "<head>",
+        '  <meta charset="UTF-8" />',
+        '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+        `  <title>Pondok Pesantren ${s.namaPondok}</title>`,
+        '  <script src="https://cdn.tailwindcss.com"><\/script>',
+        "</head>",
+        '<body class="bg-slate-50 text-slate-800">',
+        '  <header class="bg-emerald-950 text-white py-16 px-6">',
+        '    <div class="max-w-5xl mx-auto">',
+        `      <h1 class="text-4xl font-extrabold">Pondok Pesantren ${s.namaPondok}</h1>`,
+        `      <p class="mt-3 text-emerald-200">${s.psbTitle} — Gelombang 1: ${s.gelombang1}</p>`,
+        `      <a href="https://wa.me/${String(s.waAdmin).replace(/\D/g, "")}" class="inline-block mt-6 bg-amber-500 text-slate-950 font-bold px-6 py-3 rounded-xl">Daftar / Konsultasi WA</a>`,
+        "    </div>",
+        "  </header>",
+        '  <main class="max-w-5xl mx-auto px-6 py-12">',
+        '    <h2 class="text-2xl font-extrabold mb-6">Kabar Terbaru</h2>',
+        '    <div id="news" class="grid md:grid-cols-3 gap-6"></div>',
+        "  </main>",
+        "  <script>",
+        "    (async () => {",
+        "      const res = await fetch('/content/berita-index.json');",
+        "      const list = await res.json();",
+        "      document.getElementById('news').innerHTML = list.slice(0, 6).map((n) => `",
+        "        <a href='/berita.html?slug=${encodeURIComponent(n.slug)}' class='block bg-white p-5 rounded-2xl border border-slate-200'>",
+        "          <div class='text-xs font-bold text-emerald-700'>${n.category} • ${n.date}</div>",
+        "          <h3 class='font-bold text-lg mt-1'>${n.title}</h3>",
+        "          <p class='text-sm text-slate-600 mt-2'>${n.summary}</p>",
+        "        </a>",
+        "      `).join('');",
+        "    })();",
+        "  <\/script>",
+        "</body>",
+        "</html>"
+      ].join("\n");
+
+      return {
+        "index.html": indexExportHtml,
+        "berita.html": beritaHtml,
+        "admin/config.yml": configYml,
+        "admin/index.html": adminIndexHtml,
+        "scripts/build-berita-index.mjs": buildScriptMjs,
+        "package.json": packageJson,
+        "google-apps-script.gs": googleAppsScript,
+      };
+    }
+
+    function selectProjectFile(filePath, btnEl) {
+      appState.currentFile = filePath;
+      document.querySelectorAll(".proj-file-btn").forEach((b) => {
+        b.classList.remove("bg-emerald-800", "text-white");
+        b.classList.add("bg-slate-100", "text-slate-700");
+      });
+      if (btnEl) {
+        btnEl.classList.remove("bg-slate-100", "text-slate-700");
+        btnEl.classList.add("bg-emerald-800", "text-white");
+      }
+      renderProjectFileViewer();
+    }
+
+    function renderProjectFileViewer() {
+      const files = getProjectFiles();
+      const pathName = appState.currentFile;
+      document.getElementById("selectedFilePath").textContent = pathName;
+      document.getElementById("projectFileCode").textContent = files[pathName] || "";
+    }
+
+    function copyCurrentProjectFile() {
+      const files = getProjectFiles();
+      const text = files[appState.currentFile] || "";
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Kode ${appState.currentFile} berhasil disalin.`);
+      } catch (e) {
+        showToast("Gagal menyalin otomatis, silakan salin manual dari kotak kode.");
+      }
+      document.body.removeChild(temp);
+    }
+
+    function downloadCurrentProjectFile() {
+      const files = getProjectFiles();
+      const pathName = appState.currentFile;
+      const content = files[pathName] || "";
+      const safeName = pathName.split("/").pop();
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safeName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`File ${safeName} diunduh.`);
+    }
+
+    // Inisialisasi awal
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      applySettingsToDom();
+      renderHomeNews();
+      renderPsbTable();
+    });
+  </script>
+</body>
+</html>

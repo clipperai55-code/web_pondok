@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toko Tani POS & Kas (Terima Beres + Foto Produk)</title>
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --card: #ffffff;
+      --text: #18221b;
+      --muted: #5c6b60;
+      --primary: #1f6f43;
+      --primary-dark: #155230;
+      --accent: #e8f3ec;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --border: #dce3de;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 56px; }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 1rem; }
+    header small { opacity: 0.9; font-size: 0.76rem; display: block; }
+    .container { max-width: 980px; margin: 14px auto; padding: 0 12px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1rem; }
+    input, select, button {
+      font-size: 0.92rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+    }
+    input, select { width: 100%; background: #fff; color: var(--text); }
+    button.btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--primary-dark); }
+    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn-sm { padding: 6px 9px; font-size: 0.78rem; }
+    .search-box { margin-bottom: 10px; }
+    .product-list { display: grid; gap: 8px; max-height: 450px; overflow-y: auto; }
+    .prod-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .prod-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .thumb-placeholder {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      border: 1px dashed #9cb3a4;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+    .prod-meta { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .price { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+    .badge-low {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-ok {
+      background: var(--accent);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.78rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px;
+    }
+    .kpi label { font-size: 0.76rem; color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.05rem; margin-top: 4px; display: block; }
+    .row-flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    .lock-banner {
+      background: var(--warn-bg);
+      border: 1px solid #fcd34d;
+      color: var(--warn);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 420px;
+      width: 100%;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+    .preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 14px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18221b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Toko Tani POS & Kas</h1>
+      <small id="todayLabel"></small>
+    </div>
+    <div class="row-flex">
+      <span id="roleBadge" class="badge-ok">Mode: Kasir</span>
+      <button id="adminToggleBtn" class="btn-light btn-sm" onclick="handleAdminButton()">Buka Admin</button>
+      <button id="changePinBtn" class="btn-light btn-sm" style="display:none;" onclick="changeAdminPin()">Ganti PIN</button>
+      <button id="syncBtn" class="btn-light btn-sm" style="display:none;" onclick="syncCloud(true)">Sinkronkan</button>
+      <button class="btn-light btn-sm" onclick="resetDemoData()">Reset Awal</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="pos" onclick="switchTab('pos')">Kasir</button>
+      <button class="tab-btn" data-tab="products" onclick="switchTab('products')">Barang & Stok</button>
+      <button class="tab-btn" data-tab="restock" onclick="switchTab('restock')">Kulakan</button>
+      <button class="tab-btn" data-tab="finance" onclick="switchTab('finance')">Kas & Prive</button>
+    </div>
+
+    <!-- TAB 1: KASIR -->
+    <section id="tab-pos" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cari Barang & Cek Harga</h2>
+          <div class="search-box">
+            <input type="text" id="posSearch" placeholder="Ketik nama barang, merek, SKU, atau rak..." oninput="renderPosProducts()" />
+          </div>
+          <div id="posProductList" class="product-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Keranjang Penjualan</h2>
+          <div id="cartItems" class="muted">Belum ada barang dipilih.</div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;" />
+          <div class="row-flex" style="justify-content:space-between;margin-bottom:10px;">
+            <strong>Total Bayar</strong>
+            <strong id="cartTotal" style="font-size:1.15rem;color:var(--primary);">Rp 0</strong>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="muted">Metode Pembayaran</label>
+            <select id="saleMethod">
+              <option value="cash">Tunai (Laci Kasir)</option>
+              <option value="transfer">Transfer Bank</option>
+            </select>
+          </div>
+          <button id="checkoutBtn" class="btn" style="width:100%;" onclick="checkoutSale()">Simpan Penjualan & Potong Stok</button>
+
+          <h3 style="margin-top:18px;">Riwayat Penjualan Hari Ini</h3>
+          <div id="todaySalesBox" class="muted">Belum ada transaksi hari ini.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BARANG & STOK -->
+    <section id="tab-products" class="panel">
+      <div id="productAdminNotice" class="lock-banner">
+        <span>Mode Kasir aktif: <b>Harga modal</b>, <b>edit harga</b>, dan <b>edit gambar</b> disembunyikan.</span>
+        <button class="btn-outline btn-sm" onclick="handleAdminButton()">Buka Mode Admin (PIN)</button>
+      </div>
+
+      <div id="addProductCard" class="card" style="display:none;">
+        <h2>Tambah Barang Baru (Mode Admin)</h2>
+        <form onsubmit="addProduct(event)" class="form-grid">
+          <input type="text" id="pSku" placeholder="SKU (mis. PPK-003)" required />
+          <input type="text" id="pName" placeholder="Nama Barang + Kemasan" required />
+          <select id="pCat">
+            <option value="Pupuk">Pupuk</option>
+            <option value="Pestisida">Pestisida</option>
+            <option value="Benih">Benih</option>
+            <option value="Alat Tani">Alat Tani</option>
+          </select>
+          <input type="text" id="pUnit" placeholder="Satuan (Sak/Botol/Pack)" required />
+          <input type="number" id="pCost" placeholder="Harga Modal (Rp)" min="0" required />
+          <input type="number" id="pPrice" placeholder="Harga Jual (Rp)" min="0" required />
+          <input type="number" id="pStock" placeholder="Stok Awal" min="0" required />
+          <input type="number" id="pMin" placeholder="Batas Min Stok" min="0" value="3" required />
+          <input type="text" id="pRack" placeholder="Lokasi Rak (mis. Rak A-03)" />
+          <input type="text" id="pImgUrl" placeholder="URL Gambar Produk (opsional)" />
+          <div>
+            <label class="muted">Atau Upload Foto Produk</label>
+            <input type="file" id="pImgFile" accept="image/*" onchange="handleNewProductFile(event)" />
+          </div>
+          <button type="submit" class="btn">Simpan Barang</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row-flex" style="justify-content:space-between;margin-bottom:10px;">
+          <h2 style="margin:0;">Daftar Barang & Stok</h2>
+          <input type="text" id="prodFilter" placeholder="Cari barang..." style="max-width:240px;" oninput="renderProductsTable()" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr id="productsTableHead"></tr>
+            </thead>
+            <tbody id="productsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KULAKAN SUPPLIER -->
+    <section id="tab-restock" class="panel">
+      <div id="restockLockedBox" class="card">
+        <h2>Kulakan Barang Masuk Terkunci</h2>
+        <p class="muted">Input kulakan mengubah stok dan <b>harga modal</b> barang. Masukkan PIN Admin untuk membuka form kulakan.</p>
+        <button class="btn" onclick="handleAdminButton()">Buka Mode Admin (PIN)</button>
+      </div>
+
+      <div id="restockUnlockedBox" class="card" style="display:none;">
+        <h2>Catat Kulakan Barang Masuk (Mode Admin)</h2>
+        <p class="muted">Menambah stok barang dan memperbarui harga modal terbaru sesuai nota kulakan.</p>
+        <form onsubmit="saveRestock(event)" class="form-grid">
+          <div>
+            <label class="muted">Pilih Barang</label>
+            <select id="rProduct" required></select>
+          </div>
+          <div>
+            <label class="muted">Jumlah Masuk</label>
+            <input type="number" id="rQty" min="1" placeholder="Contoh: 10" required />
+          </div>
+          <div>
+            <label class="muted">Harga Modal Baru / Unit (Rp)</label>
+            <input type="number" id="rCost" min="0" placeholder="Contoh: 128000" required />
+          </div>
+          <div>
+            <label class="muted">Status Bayar</label>
+            <select id="rStatus">
+              <option value="lunas">Lunas</option>
+              <option value="tempo">Tempo (Belum Bayar)</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Sumber Dana</label>
+            <select id="rMethod">
+              <option value="cash">Tunai (Laci Kasir)</option>
+              <option value="transfer">Transfer Bank</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn" style="width:100%;">Simpan Kulakan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Riwayat Kulakan</h3>
+        <div id="restockHistory" class="muted">Belum ada data kulakan.</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KAS & PRIVE -->
+    <section id="tab-finance" class="panel">
+      <div class="kpis">
+        <div class="kpi">
+          <label>Omzet Hari Ini</label>
+          <strong id="kpiOmzet">Rp 0</strong>
+        </div>
+        <div class="kpi">
+          <label>Estimasi Laba Kotor Hari Ini</label>
+          <strong id="kpiProfit" style="color:var(--primary);">Terkunci (PIN)</strong>
+        </div>
+        <div class="kpi">
+          <label>Total Prive Pribadi Hari Ini</label>
+          <strong id="kpiPrive" style="color:var(--danger);">Rp 0</strong>
+        </div>
+        <div class="kpi">
+          <label>Arus Kas Tunai Laci Hari Ini</label>
+          <strong id="kpiCash">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Catat Prive Pribadi / Pengeluaran Toko</h2>
+        <form onsubmit="addCashMovement(event)" class="form-grid">
+          <div>
+            <label class="muted">Jenis Catatan</label>
+            <select id="cType">
+              <option value="prive">Prive (Ambil Keperluan Pribadi)</option>
+              <option value="expense">Pengeluaran Toko (Operasional)</option>
+              <option value="cash_in">Kas Masuk Lain</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Nominal (Rp)</label>
+            <input type="number" id="cAmount" min="1" placeholder="Contoh: 50000" required />
+          </div>
+          <div>
+            <label class="muted">Jalur Uang</label>
+            <select id="cMethod">
+              <option value="cash">Tunai (Laci Kasir)</option>
+              <option value="transfer">Transfer Bank</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Keterangan</label>
+            <input type="text" id="cNote" placeholder="Mis. Beli lauk / Bensin kirim" required />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" class="btn" style="width:100%;">Simpan Catatan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Catatan Prive, Pengeluaran & Kas Hari Ini</h3>
+        <div id="cashList" class="muted">Belum ada catatan kas hari ini.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL EDIT GAMBAR PRODUK -->
+  <div id="imageModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h2 style="margin:0 0 4px;">Edit Gambar Produk</h2>
+      <div id="imgModalProdName" class="muted" style="margin-bottom:8px;"></div>
+
+      <div class="preview-box">
+        <div id="imgModalPreviewWrap"></div>
+        <div class="muted">Foto otomatis disesuaikan ukurannya agar cepat dimuat di HP.</div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="muted">Pilih Foto dari Galeri / Kamera HP</label>
+        <input type="file" id="imgModalFile" accept="image/*" onchange="handleEditModalFile(event)" />
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="muted">Atau Tempel URL Gambar</label>
+        <input type="text" id="imgModalUrl" placeholder="https://..." oninput="handleEditModalUrlInput()" />
+      </div>
+
+      <div class="row-flex" style="justify-content:flex-end;">
+        <button class="btn-outline btn-sm" onclick="clearModalImage()">Hapus Foto</button>
+        <button class="btn-outline btn-sm" onclick="closeImageModal()">Batal</button>
+        <button class="btn btn-sm" onclick="saveModalImage()">Simpan Gambar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Isi SUPABASE_URL & SUPABASE_ANON_KEY jika ingin sinkron ke Supabase Cloud.
+    // Jika dibiarkan kosong/placeholder, aplikasi otomatis jalan lokal di browser.
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+
+    const STORAGE_KEY = "toko_tani_pos_beres_v1";
+    const ADMIN_PIN_HASH_KEY = "toko_tani_admin_pin_hash_v1";
+    const DEFAULT_PIN = "1234";
+
+    const hasCloudConfig =
+      Boolean(SUPABASE_URL && SUPABASE_ANON_KEY) &&
+      !SUPABASE_URL.includes("YOUR_PROJECT_ID") &&
+      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+
+    const db = hasCloudConfig && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let cloudConnected = false;
+
+    const DEFAULT_DATA = {
+      products: [
+        { id: 1, sku: "PPK-001", name: "Pupuk Phonska Plus 25kg", category: "Pupuk", unit: "Sak", cost: 125000, price: 140000, stock: 12, minStock: 4, rack: "Rak A-01", imageUrl: "" },
+        { id: 2, sku: "PPK-002", name: "Pupuk NPK Mutiara 16-16-16 1kg", category: "Pupuk", unit: "Pack", cost: 16500, price: 19000, stock: 25, minStock: 8, rack: "Rak A-02", imageUrl: "" },
+        { id: 3, sku: "PST-001", name: "Fungisida Amistartop 250ml", category: "Pestisida", unit: "Botol", cost: 82000, price: 95000, stock: 10, minStock: 3, rack: "Rak B-01", imageUrl: "" },
+        { id: 4, sku: "PST-002", name: "Insektisida Prevathon 100ml", category: "Pestisida", unit: "Botol", cost: 54000, price: 63000, stock: 14, minStock: 4, rack: "Rak B-02", imageUrl: "" },
+        { id: 5, sku: "BNH-001", name: "Benih Padi Inpari 32 5kg", category: "Benih", unit: "Pack", cost: 68000, price: 78000, stock: 18, minStock: 5, rack: "Rak C-01", imageUrl: "" },
+        { id: 6, sku: "ALT-001", name: "Cangkul Baja + Gagang Kayu", category: "Alat Tani", unit: "Pcs", cost: 65000, price: 80000, stock: 3, minStock: 2, rack: "Gudang-01", imageUrl: "" }
+      ],
+      sales: [],
+      restocks: [],
+      cashMovements: []
+    };
+
+    let state = loadLocalState();
+    let cart = [];
+    let isAdminUnlocked = false;
+    let isBusy = false;
+    let newProductDraftImage = "";
+    let editingImageProductId = null;
+    let modalDraftImage = "";
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          products: Array.isArray(parsed.products) ? parsed.products : structuredClone(DEFAULT_DATA.products),
+          sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+          restocks: Array.isArray(parsed.restocks) ? parsed.restocks : [],
+          cashMovements: Array.isArray(parsed.cashMovements) ? parsed.cashMovements : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function hashPin(pin) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(String(pin).trim());
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    async function ensureDefaultPin() {
+      if (!localStorage.getItem(ADMIN_PIN_HASH_KEY)) {
+        const h = await hashPin(DEFAULT_PIN);
+        localStorage.setItem(ADMIN_PIN_HASH_KEY, h);
+      }
+    }
+
+    async function handleAdminButton() {
+      await ensureDefaultPin();
+
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        renderAll();
+        showToast("Mode Admin dikunci kembali.");
+        return;
+      }
+
+      const inputPin = prompt("Masukkan PIN Admin (default awal: 1234):");
+      if (inputPin === null) return;
+
+      const inputHash = await hashPin(inputPin);
+      const savedHash = localStorage.getItem(ADMIN_PIN_HASH_KEY);
+
+      if (inputHash === savedHash) {
+        isAdminUnlocked = true;
+        renderAll();
+        showToast("Mode Admin aktif.");
+      } else {
+        showToast("PIN salah.");
+      }
+    }
+
+    async function changeAdminPin() {
+      if (!isAdminUnlocked) {
+        showToast("Buka Mode Admin dulu untuk ganti PIN.");
+        return;
+      }
+      const newPin = prompt("Masukkan PIN baru (4-6 angka):");
+      if (!newPin) return;
+      if (!/^\d{4,6}$/.test(newPin.trim())) {
+        showToast("PIN harus 4 sampai 6 digit angka.");
+        return;
+      }
+      const h = await hashPin(newPin.trim());
+      localStorage.setItem(ADMIN_PIN_HASH_KEY, h);
+      showToast("PIN Admin berhasil diperbarui.");
+    }
+
+    function renderRoleUI() {
+      const badge = document.getElementById("roleBadge");
+      const toggleBtn = document.getElementById("adminToggleBtn");
+      const changePinBtn = document.getElementById("changePinBtn");
+      const syncBtn = document.getElementById("syncBtn");
+
+      if (isAdminUnlocked) {
+        badge.textContent = "Mode: Admin";
+        badge.className = "badge-warn";
+        toggleBtn.textContent = "Kunci Admin";
+        changePinBtn.style.display = "inline-block";
+      } else {
+        badge.textContent = "Mode: Kasir";
+        badge.className = "badge-ok";
+        toggleBtn.textContent = "Buka Admin";
+        changePinBtn.style.display = "none";
+      }
+
+      syncBtn.style.display = hasCloudConfig ? "inline-block" : "none";
+      document.getElementById("productAdminNotice").style.display = isAdminUnlocked ? "none" : "flex";
+      document.getElementById("addProductCard").style.display = isAdminUnlocked ? "block" : "none";
+      document.getElementById("restockLockedBox").style.display = isAdminUnlocked ? "none" : "block";
+      document.getElementById("restockUnlockedBox").style.display = isAdminUnlocked ? "block" : "none";
+    }
+
+    async function resetDemoData() {
+      if (!confirm("Reset data lokal ke contoh awal toko pertanian?")) return;
+      state = structuredClone(DEFAULT_DATA);
+      cart = [];
+      saveLocalState();
+      renderAll();
+      showToast("Data awal dimuat ulang.");
+    }
+
+    function todayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function toLocalDateStr(isoString) {
+      const d = new Date(isoString);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function toLocalTimeStr(isoString) {
+      return new Date(isoString).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatRp(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+      renderAll();
+    }
+
+    // --- KOMPRESI GAMBAR OTOMATIS ---
+    function compressImageFile(file, maxSize = 480, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderThumbHtml(imageUrl, label = "NO FOTO") {
+      if (imageUrl && String(imageUrl).trim()) {
+        return `<img class="thumb" src="${escapeAttr(imageUrl)}" alt="${escapeAttr(label)}" onerror="this.outerHTML='<div class=\\'thumb-placeholder\\'>NO FOTO</div>'" />`;
+      }
+      return `<div class="thumb-placeholder">NO FOTO</div>`;
+    }
+
+    async function handleNewProductFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        newProductDraftImage = await compressImageFile(file);
+        document.getElementById("pImgUrl").value = "";
+        showToast("Foto produk siap disimpan.");
+      } catch {
+        showToast("Gagal memproses foto.");
+      }
+    }
+
+    function openEditImageModal(productId) {
+      if (!isAdminUnlocked) {
+        showToast("Buka Mode Admin untuk mengedit gambar produk.");
+        return;
+      }
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+
+      editingImageProductId = productId;
+      modalDraftImage = p.imageUrl || "";
+
+      document.getElementById("imgModalProdName").textContent = `${p.sku} • ${p.name}`;
+      document.getElementById("imgModalFile").value = "";
+      document.getElementById("imgModalUrl").value =
+        modalDraftImage.startsWith("data:image/") ? "" : modalDraftImage;
+
+      renderModalPreview();
+      document.getElementById("imageModal").classList.add("show");
+    }
+
+    function closeImageModal() {
+      editingImageProductId = null;
+      modalDraftImage = "";
+      document.getElementById("imageModal").classList.remove("show");
+    }
+
+    function renderModalPreview() {
+      document.getElementById("imgModalPreviewWrap").innerHTML = renderThumbHtml(modalDraftImage, "Preview");
+    }
+
+    async function handleEditModalFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        modalDraftImage = await compressImageFile(file);
+        document.getElementById("imgModalUrl").value = "";
+        renderModalPreview();
+      } catch {
+        showToast("Gagal membaca file gambar.");
+      }
+    }
+
+    function handleEditModalUrlInput() {
+      const val = document.getElementById("imgModalUrl").value.trim();
+      modalDraftImage = val;
+      renderModalPreview();
+    }
+
+    function clearModalImage() {
+      modalDraftImage = "";
+      document.getElementById("imgModalFile").value = "";
+      document.getElementById("imgModalUrl").value = "";
+      renderModalPreview();
+    }
+
+    async function saveModalImage() {
+      if (editingImageProductId === null) return;
+      const p = state.products.find(x => x.id === editingImageProductId);
+      if (!p) return;
+
+      p.imageUrl = modalDraftImage;
+      p.updatedAt = new Date().toISOString();
+
+      if (cloudConnected && db) {
+        const { error } = await db
+          .from("products")
+          .update({ image_url: p.imageUrl, updated_at: p.updatedAt })
+          .eq("id", p.id);
+        if (error) {
+          showToast("Gagal menyimpan gambar ke cloud.");
+          return;
+        }
+        await syncCloud(false);
+      } else {
+        saveLocalState();
+        renderAll();
+      }
+
+      closeImageModal();
+      showToast("Gambar produk diperbarui.");
+    }
+
+    // --- SINKRONISASI CLOUD (OPSIONAL JIKA KREDENSIAL DIISI) ---
+    async function syncCloud(notify = false) {
+      if (!db || !hasCloudConfig) {
+        if (notify) showToast("Mode lokal aktif (belum isi kredensial Supabase).");
+        return;
+      }
+
+      const [prodRes, salesRes, restockRes, cashRes] = await Promise.all([
+        db.from("products").select("*").order("id", { ascending: true }),
+        db.from("sales").select("*").order("created_at", { ascending: false }).limit(150),
+        db.from("restocks").select("*").order("created_at", { ascending: false }).limit(150),
+        db.from("cash_movements").select("*").order("created_at", { ascending: false }).limit(150)
+      ]);
+
+      if (prodRes.error || salesRes.error || restockRes.error || cashRes.error) {
+        cloudConnected = false;
+        renderAll();
+        if (notify) showToast("Gagal terhubung ke Supabase, tetap pakai data lokal.");
+        return;
+      }
+
+      cloudConnected = true;
+      state.products = (prodRes.data || []).map(p => ({
+        id: p.id,
+        sku: p.sku,
+        name: p.name,
+        category: p.category,
+        unit: p.unit,
+        cost: p.cost,
+        price: p.price,
+        stock: p.stock,
+        minStock: p.min_stock,
+        rack: p.rack,
+        imageUrl: p.image_url || ""
+      }));
+
+      state.sales = (salesRes.data || []).map(s => ({
+        id: s.id,
+        date: toLocalDateStr(s.created_at),
+        time: toLocalTimeStr(s.created_at),
+        method: s.method,
+        totalBayar: s.total_bayar,
+        items: s.items || []
+      }));
+
+      state.restocks = (restockRes.data || []).map(r => ({
+        id: r.id,
+        date: toLocalDateStr(r.created_at),
+        productName: r.product_name,
+        qty: r.qty,
+        unit: r.unit,
+        newCost: r.new_cost,
+        totalBelanja: r.total_belanja,
+        status: r.status,
+        method: r.method
+      }));
+
+      state.cashMovements = (cashRes.data || []).map(c => ({
+        id: c.id,
+        date: toLocalDateStr(c.created_at),
+        time: toLocalTimeStr(c.created_at),
+        type: c.type,
+        amount: c.amount,
+        method: c.method,
+        note: c.note
+      }));
+
+      saveLocalState();
+      renderAll();
+      if (notify) showToast("Data tersinkronisasi dengan Supabase.");
+    }
+
+    // --- KASIR ---
+    function renderPosProducts() {
+      const q = document.getElementById("posSearch").value.trim().toLowerCase();
+      const list = document.getElementById("posProductList");
+      const filtered = state.products.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        (p.rack || "").toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="muted">Barang tidak ditemukan.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const isLow = p.stock <= p.minStock;
+        return `
+          <div class="prod-item">
+            <div class="prod-left">
+              ${renderThumbHtml(p.imageUrl, p.name)}
+              <div>
+                <strong>${escapeHtml(p.name)}</strong>
+                <div class="prod-meta">
+                  ${escapeHtml(p.sku)} • Rak: <b>${escapeHtml(p.rack || "-")}</b> • Stok: <b>${p.stock} ${escapeHtml(p.unit)}</b>
+                  <span class="${isLow ? "badge-low" : "badge-ok"}">${isLow ? "Stok Menipis" : "Aman"}</span>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div class="price">${formatRp(p.price)}</div>
+              <button class="btn btn-sm" style="margin-top:6px;" onclick="addToCart(${p.id})" ${p.stock <= 0 ? "disabled" : ""}>
+                ${p.stock <= 0 ? "Habis" : "+ Keranjang"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+      const existing = cart.find(c => c.productId === productId);
+      if (existing) {
+        if (existing.qty + 1 > prod.stock) {
+          showToast("Jumlah melebihi sisa stok.");
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ productId, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function changeCartQty(productId, delta) {
+      const idx = cart.findIndex(c => c.productId === productId);
+      if (idx === -1) return;
+      const prod = state.products.find(p => p.id === productId);
+      const nextQty = cart[idx].qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (nextQty > prod.stock) {
+        showToast("Stok tidak mencukupi.");
+        return;
+      } else {
+        cart[idx].qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<div class="muted">Belum ada barang dipilih.</div>`;
+        document.getElementById("cartTotal").textContent = formatRp(0);
+        return;
+      }
+      let total = 0;
+      box.innerHTML = cart.map(item => {
+        const p = state.products.find(x => x.id === item.productId);
+        if (!p) return "";
+        const sub = p.price * item.qty;
+        total += sub;
+        return `
+          <div class="prod-item" style="margin-bottom:6px;">
+            <div class="prod-left">
+              ${renderThumbHtml(p.imageUrl, p.name)}
+              <div>
+                <strong>${escapeHtml(p.name)}</strong>
+                <div class="prod-meta">${formatRp(p.price)} × ${item.qty} = <b>${formatRp(sub)}</b></div>
+              </div>
+            </div>
+            <div class="row-flex">
+              <button class="btn-outline btn-sm" onclick="changeCartQty(${p.id}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="btn-outline btn-sm" onclick="changeCartQty(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("cartTotal").textContent = formatRp(total);
+    }
+
+    async function checkoutSale() {
+      if (isBusy) return;
+      if (!cart.length) {
+        showToast("Keranjang masih kosong.");
+        return;
+      }
+
+      isBusy = true;
+      const btn = document.getElementById("checkoutBtn");
+      btn.disabled = true;
+
+      try {
+        const method = document.getElementById("saleMethod").value;
+
+        if (cloudConnected && db) {
+          const payloadItems = cart.map(c => ({ productId: c.productId, qty: c.qty }));
+          const { error } = await db.rpc("checkout_sale_rpc", {
+            p_method: method,
+            p_items: payloadItems
+          });
+          if (error) {
+            showToast(error.message || "Gagal menyimpan transaksi ke cloud.");
+            return;
+          }
+          cart = [];
+          await syncCloud(false);
+          showToast("Penjualan tersimpan & stok terpotong.");
+          return;
+        }
+
+        const itemsSnapshot = [];
+        let totalBayar = 0;
+
+        for (const c of cart) {
+          const p = state.products.find(x => x.id === c.productId);
+          if (!p || p.stock < c.qty) {
+            showToast(`Stok ${p ? p.name : "barang"} kurang.`);
+            return;
+          }
+          p.stock -= c.qty;
+          const subtotal = p.price * c.qty;
+          totalBayar += subtotal;
+          itemsSnapshot.push({
+            productId: p.id,
+            name: p.name,
+            qty: c.qty,
+            price: p.price,
+            cost: p.cost,
+            subtotal
+          });
+        }
+
+        state.sales.unshift({
+          id: Date.now(),
+          date: todayStr(),
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          method,
+          totalBayar,
+          items: itemsSnapshot
+        });
+
+        cart = [];
+        saveLocalState();
+        renderAll();
+        showToast("Penjualan tersimpan & stok terpotong.");
+      } finally {
+        isBusy = false;
+        btn.disabled = false;
+      }
+    }
+
+    // --- BARANG ---
+    async function addProduct(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) {
+        showToast("Akses khusus Mode Admin.");
+        return;
+      }
+
+      const sku = document.getElementById("pSku").value.trim();
+      if (state.products.some(p => p.sku.toLowerCase() === sku.toLowerCase())) {
+        showToast("SKU sudah dipakai barang lain.");
+        return;
+      }
+
+      const typedUrl = document.getElementById("pImgUrl").value.trim();
+      const imageUrl = typedUrl || newProductDraftImage || "";
+
+      const item = {
+        sku,
+        name: document.getElementById("pName").value.trim(),
+        category: document.getElementById("pCat").value,
+        unit: document.getElementById("pUnit").value.trim(),
+        cost: Number(document.getElementById("pCost").value),
+        price: Number(document.getElementById("pPrice").value),
+        stock: Number(document.getElementById("pStock").value),
+        minStock: Number(document.getElementById("pMin").value),
+        rack: document.getElementById("pRack").value.trim() || "-",
+        imageUrl
+      };
+
+      if (cloudConnected && db) {
+        const { error } = await db.from("products").insert({
+          sku: item.sku,
+          name: item.name,
+          category: item.category,
+          unit: item.unit,
+          cost: item.cost,
+          price: item.price,
+          stock: item.stock,
+          min_stock: item.minStock,
+          rack: item.rack,
+          image_url: item.imageUrl
+        });
+        if (error) {
+          showToast(error.message || "Gagal menambah barang ke cloud.");
+          return;
+        }
+        await syncCloud(false);
+      } else {
+        state.products.push({ id: Date.now(), ...item });
+        saveLocalState();
+        renderAll();
+      }
+
+      e.target.reset();
+      document.getElementById("pMin").value = 3;
+      newProductDraftImage = "";
+      showToast("Barang baru ditambahkan.");
+    }
+
+    async function editPrice(id) {
+      if (!isAdminUnlocked) {
+        showToast("Buka Mode Admin untuk mengubah harga jual.");
+        return;
+      }
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+
+      const input = prompt(`Ubah harga jual "${p.name}" (Modal saat ini: ${formatRp(p.cost)}):`, p.price);
+      if (input === null) return;
+      const val = Number(input);
+      if (!Number.isFinite(val) || val < 0) {
+        showToast("Harga tidak valid.");
+        return;
+      }
+
+      p.price = Math.round(val);
+      if (cloudConnected && db) {
+        const { error } = await db
+          .from("products")
+          .update({ price: p.price, updated_at: new Date().toISOString() })
+          .eq("id", id);
+        if (error) {
+          showToast("Gagal memperbarui harga di cloud.");
+          return;
+        }
+        await syncCloud(false);
+      } else {
+        saveLocalState();
+        renderAll();
+      }
+      showToast("Harga jual diperbarui.");
+    }
+
+    function renderProductsTable() {
+      const head = document.getElementById("productsTableHead");
+      if (isAdminUnlocked) {
+        head.innerHTML = `
+          <th>Foto</th>
+          <th>SKU / Barang</th>
+          <th>Rak</th>
+          <th>Modal</th>
+          <th>Jual</th>
+          <th>Stok</th>
+          <th>Aksi</th>
+        `;
+      } else {
+        head.innerHTML = `
+          <th>Foto</th>
+          <th>SKU / Barang</th>
+          <th>Rak</th>
+          <th>Jual</th>
+          <th>Stok</th>
+        `;
+      }
+
+      const q = document.getElementById("prodFilter").value.trim().toLowerCase();
+      const tbody = document.getElementById("productsTableBody");
+      const rows = state.products.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        (p.rack || "").toLowerCase().includes(q)
+      );
+
+      tbody.innerHTML = rows.map(p => {
+        if (isAdminUnlocked) {
+          return `
+            <tr>
+              <td>${renderThumbHtml(p.imageUrl, p.name)}</td>
+              <td><b>${escapeHtml(p.sku)}</b><br/>${escapeHtml(p.name)}</td>
+              <td>${escapeHtml(p.rack || "-")}</td>
+              <td>${formatRp(p.cost)}</td>
+              <td><b>${formatRp(p.price)}</b></td>
+              <td>${p.stock} ${escapeHtml(p.unit)}</td>
+              <td>
+                <div class="row-flex">
+                  <button class="btn-outline btn-sm" onclick="openEditImageModal(${p.id})">Edit Gambar</button>
+                  <button class="btn-outline btn-sm" onclick="editPrice(${p.id})">Edit Harga</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td>${renderThumbHtml(p.imageUrl, p.name)}</td>
+            <td><b>${escapeHtml(p.sku)}</b><br/>${escapeHtml(p.name)}</td>
+            <td>${escapeHtml(p.rack || "-")}</td>
+            <td><b>${formatRp(p.price)}</b></td>
+            <td>${p.stock} ${escapeHtml(p.unit)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // --- KULAKAN ---
+    function renderRestockSelect() {
+      const sel = document.getElementById("rProduct");
+      const prevVal = sel.value;
+      sel.innerHTML = state.products.map(p =>
+        `<option value="${p.id}">${escapeHtml(p.name)} (Stok: ${p.stock} ${escapeHtml(p.unit)})</option>`
+      ).join("");
+      if (prevVal) sel.value = prevVal;
+    }
+
+    async function saveRestock(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) {
+        showToast("Akses khusus Mode Admin.");
+        return;
+      }
+      const productId = Number(document.getElementById("rProduct").value);
+      const qty = Number(document.getElementById("rQty").value);
+      const newCost = Number(document.getElementById("rCost").value);
+      const status = document.getElementById("rStatus").value;
+      const method = document.getElementById("rMethod").value;
+
+      const p = state.products.find(x => x.id === productId);
+      if (!p || qty <= 0 || newCost < 0) return;
+
+      const totalBelanja = qty * newCost;
+
+      if (cloudConnected && db) {
+        const { error: restockErr } = await db.from("restocks").insert({
+          product_id: p.id,
+          product_name: p.name,
+          qty,
+          unit: p.unit,
+          new_cost: newCost,
+          total_belanja: totalBelanja,
+          status,
+          method
+        });
+        if (restockErr) {
+          showToast(restockErr.message || "Gagal mencatat kulakan.");
+          return;
+        }
+        const { error: prodErr } = await db
+          .from("products")
+          .update({
+            stock: p.stock + qty,
+            cost: newCost,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", p.id);
+        if (prodErr) {
+          showToast(prodErr.message || "Gagal memperbarui stok.");
+          return;
+        }
+        await syncCloud(false);
+      } else {
+        p.stock += qty;
+        p.cost = newCost;
+        state.restocks.unshift({
+          id: Date.now(),
+          date: todayStr(),
+          productName: p.name,
+          qty,
+          unit: p.unit,
+          newCost,
+          totalBelanja,
+          status,
+          method
+        });
+        saveLocalState();
+        renderAll();
+      }
+
+      e.target.reset();
+      showToast("Kulakan tersimpan: stok naik & harga modal terupdate.");
+    }
+
+    function renderRestockHistory() {
+      const box = document.getElementById("restockHistory");
+      if (!state.restocks.length) {
+        box.innerHTML = `<div class="muted">Belum ada data kulakan.</div>`;
+        return;
+      }
+      box.innerHTML = state.restocks.slice(0, 15).map(r => `
+        <div class="prod-item" style="margin-bottom:6px;">
+          <div>
+            <b>${escapeHtml(r.productName)}</b> (+${r.qty} ${escapeHtml(r.unit)})
+            <div class="prod-meta">
+              ${r.date} •
+              ${isAdminUnlocked ? `Modal baru: ${formatRp(r.newCost)} • ` : ""}
+              Status: <b>${r.status.toUpperCase()}</b> (${r.method})
+            </div>
+          </div>
+          <b>${isAdminUnlocked ? formatRp(r.totalBelanja) : "Terkunci (PIN)"}</b>
+        </div>
+      `).join("");
+    }
+
+    // --- KAS & PRIVE ---
+    async function addCashMovement(e) {
+      e.preventDefault();
+      const type = document.getElementById("cType").value;
+      const amount = Number(document.getElementById("cAmount").value);
+      const method = document.getElementById("cMethod").value;
+      const note = document.getElementById("cNote").value.trim();
+      if (amount <= 0 || !note) return;
+
+      if (cloudConnected && db) {
+        const { error } = await db.from("cash_movements").insert({
+          type,
+          amount,
+          method,
+          note
+        });
+        if (error) {
+          showToast(error.message || "Gagal menyimpan catatan kas.");
+          return;
+        }
+        await syncCloud(false);
+      } else {
+        state.cashMovements.unshift({
+          id: Date.now(),
+          date: todayStr(),
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          type,
+          amount,
+          method,
+          note
+        });
+        saveLocalState();
+        renderAll();
+      }
+
+      e.target.reset();
+      showToast("Catatan kas tersimpan.");
+    }
+
+    function renderFinance() {
+      const today = todayStr();
+      const todaySales = state.sales.filter(s => s.date === today);
+      const todayCashMov = state.cashMovements.filter(c => c.date === today);
+      const todayRestocks = state.restocks.filter(r => r.date === today);
+
+      const omzet = todaySales.reduce((acc, s) => acc + s.totalBayar, 0);
+      const profit = todaySales.reduce((acc, s) =>
+        acc + (s.items || []).reduce((sum, it) => sum + ((it.price - it.cost) * it.qty), 0), 0);
+
+      const prive = todayCashMov.filter(c => c.type === "prive").reduce((a, b) => a + b.amount, 0);
+      const cashSales = todaySales.filter(s => s.method === "cash").reduce((a, b) => a + b.totalBayar, 0);
+      const cashInMov = todayCashMov.filter(c => c.method === "cash" && c.type === "cash_in").reduce((a, b) => a + b.amount, 0);
+      const cashOutMov = todayCashMov.filter(c => c.method === "cash" && (c.type === "prive" || c.type === "expense")).reduce((a, b) => a + b.amount, 0);
+      const cashRestock = todayRestocks.filter(r => r.status === "lunas" && r.method === "cash").reduce((a, b) => a + r.totalBelanja, 0);
+
+      const netCashDrawer = (cashSales + cashInMov) - (cashOutMov + cashRestock);
+
+      document.getElementById("kpiOmzet").textContent = formatRp(omzet);
+      document.getElementById("kpiProfit").textContent = isAdminUnlocked ? formatRp(profit) : "Terkunci (PIN)";
+      document.getElementById("kpiPrive").textContent = formatRp(prive);
+      document.getElementById("kpiCash").textContent = formatRp(netCashDrawer);
+
+      const salesBox = document.getElementById("todaySalesBox");
+      if (!todaySales.length) {
+        salesBox.innerHTML = `<div class="muted">Belum ada penjualan hari ini.</div>`;
+      } else {
+        salesBox.innerHTML = todaySales.map(s => `
+          <div class="prod-item" style="margin-bottom:6px;">
+            <div>
+              <b>${formatRp(s.totalBayar)}</b> <span class="badge-ok">${s.method.toUpperCase()}</span>
+              <div class="prod-meta">${s.time} • ${(s.items || []).map(i => `${escapeHtml(i.name)} (x${i.qty})`).join(", ")}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const cashBox = document.getElementById("cashList");
+      if (!todayCashMov.length) {
+        cashBox.innerHTML = `<div class="muted">Belum ada catatan prive/pengeluaran hari ini.</div>`;
+      } else {
+        const labelMap = { prive: "PRIVE PRIBADI", expense: "PENGELUARAN TOKO", cash_in: "KAS MASUK" };
+        cashBox.innerHTML = todayCashMov.map(c => `
+          <div class="prod-item" style="margin-bottom:6px;">
+            <div>
+              <span class="${c.type === "prive" ? "badge-low" : "badge-ok"}">${labelMap[c.type] || c.type}</span>
+              <b>${escapeHtml(c.note)}</b>
+              <div class="prod-meta">${c.time} • Jalur: ${c.method.toUpperCase()}</div>
+            </div>
+            <b style="color:${c.type === "cash_in" ? "var(--primary)" : "var(--danger)"}">
+              ${c.type === "cash_in" ? "+" : "-"}${formatRp(c.amount)}
+            </b>
+          </div>
+        `).join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function renderAll() {
+      const modeLabel = cloudConnected ? "Cloud Aktif" : "Mode Lokal Siap Pakai";
+      document.getElementById("todayLabel").textContent = `Tanggal aktif: ${todayStr()} • ${modeLabel}`;
+      renderRoleUI();
+      renderPosProducts();
+      renderCart
